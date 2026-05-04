@@ -1,0 +1,66 @@
+import client from './client'
+import type {
+  Store,
+  Service,
+  WorkSession,
+  WorkSessionListItem,
+  AnimalEntry,
+  AnimalEntryForm,
+  PaginatedResponse,
+} from '../types'
+
+// Stores
+export const getStores = () =>
+  client.get<PaginatedResponse<Store>>('/stores/').then((r) => r.data.results)
+
+export const createStore = (name: string) =>
+  client.post<Store>('/stores/', { name }).then((r) => r.data)
+
+export const deleteStore = (id: number) => client.delete(`/stores/${id}/`)
+
+// Services
+export const getServices = () =>
+  client.get<PaginatedResponse<Service>>('/services/').then((r) => r.data.results)
+
+export const createService = (name: string) =>
+  client.post<Service>('/services/', { name }).then((r) => r.data)
+
+export const deleteService = (id: number) => client.delete(`/services/${id}/`)
+
+// Work Sessions
+export const getSessions = (params?: { start_date?: string; end_date?: string; store?: number }) =>
+  client
+    .get<PaginatedResponse<WorkSessionListItem>>('/sessions/', { params })
+    .then((r) => r.data.results)
+
+export const getSession = (id: number) =>
+  client.get<WorkSession>(`/sessions/${id}/`).then((r) => r.data)
+
+export const createSession = (payload: { date: string; store: number; notes?: string }) =>
+  client.post<WorkSession>('/sessions/', payload).then((r) => r.data)
+
+export const updateSession = (
+  id: number,
+  payload: { date?: string; store?: number; notes?: string }
+) => client.patch<WorkSession>(`/sessions/${id}/`, payload).then((r) => r.data)
+
+export const deleteSession = (id: number) => client.delete(`/sessions/${id}/`)
+
+export const exportSessions = (params?: { start_date?: string; end_date?: string; store?: number }) =>
+  client.get('/sessions/export/', { params, responseType: 'blob' }).then((r) => r.data as Blob)
+
+// Animal Entries
+export const getAnimals = (sessionId: number) =>
+  client
+    .get<PaginatedResponse<AnimalEntry>>('/animals/', { params: { session: sessionId } })
+    .then((r) => r.data.results)
+
+export const createAnimal = (sessionId: number, payload: AnimalEntryForm) =>
+  client
+    .post<AnimalEntry>('/animals/', { ...payload, work_session: sessionId })
+    .then((r) => r.data)
+
+export const updateAnimal = (id: number, payload: AnimalEntryForm) =>
+  client.put<AnimalEntry>(`/animals/${id}/`, payload).then((r) => r.data)
+
+export const deleteAnimal = (id: number) => client.delete(`/animals/${id}/`)
