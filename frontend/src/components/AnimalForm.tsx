@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, Trash2, Search } from 'lucide-react'
@@ -39,7 +39,6 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
     staleTime: 1000 * 60 * 5,
   })
 
-  // Debounce breed search to avoid an API call on every keystroke
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => setDebouncedSearch(breedSearch), 300)
@@ -53,15 +52,20 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
     staleTime: 1000 * 60 * 10,
   })
 
-  // Sync breed field when input changes
   useEffect(() => {
     setValue('breed', breedSearch)
   }, [breedSearch, setValue])
 
   function selectBreed(name: string) {
     setBreedSearch(name)
-    setDebouncedSearch(name) // bypass debounce on explicit selection
+    setDebouncedSearch(name)
     setBreedOpen(false)
+  }
+
+  // Find service price for display
+  function servicePrice(serviceId: number) {
+    const s = services.find((sv) => sv.id === serviceId)
+    return s ? Number(s.price).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }) : ''
   }
 
   return (
@@ -87,17 +91,16 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
                   <button
                     key={t}
                     type="button"
-                    onClick={() => {
-                      field.onChange(t)
-                      setBreedSearch('')
+                    onClick={() => { field.onChange(t); setBreedSearch('') }}
+                    className="flex-1 py-2 text-sm font-medium transition-colors border"
+                    style={{
+                      borderRadius: '2px',
+                      background: field.value === t ? '#1B4FFF' : '#fff',
+                      color: field.value === t ? '#fff' : '#444',
+                      borderColor: field.value === t ? '#1B4FFF' : '#ddd',
                     }}
-                    className={`flex-1 py-2 rounded-lg border text-sm font-medium transition-colors ${
-                      field.value === t
-                        ? 'bg-brand-600 border-brand-600 text-white'
-                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                    }`}
                   >
-                    {t === 'dog' ? '🐶 Cão' : '🐱 Gato'}
+                    {t === 'dog' ? 'Cao' : 'Gato'}
                   </button>
                 ))}
               </div>
@@ -108,35 +111,32 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
 
       {/* Breed autocomplete */}
       <div className="relative">
-        <label className="label">Raça</label>
+        <label className="label">Raca</label>
         <div className="relative">
           <input
             className="input pr-10"
-            placeholder="Digite para pesquisar raça..."
+            placeholder="Digite para pesquisar raca..."
             maxLength={50}
             value={breedSearch}
-            onChange={(e) => {
-              setBreedSearch(e.target.value)
-              setBreedOpen(true)
-            }}
+            onChange={(e) => { setBreedSearch(e.target.value); setBreedOpen(true) }}
             onFocus={() => breedSearch.length >= 2 && setBreedOpen(true)}
             onBlur={() => setTimeout(() => setBreedOpen(false), 150)}
           />
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-300" />
         </div>
         {breedOpen && breedSearch.length >= 2 && (
-          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-52 overflow-y-auto">
+          <div className="absolute z-10 w-full mt-1 bg-surface border border-ink-100 shadow-card max-h-52 overflow-y-auto" style={{ borderRadius: '2px' }}>
             {breedsLoading ? (
-              <div className="px-4 py-3 text-sm text-gray-500">A carregar...</div>
+              <div className="px-4 py-3 text-sm text-ink-500">A carregar...</div>
             ) : breeds.length === 0 ? (
-              <div className="px-4 py-3 text-sm text-gray-500">Nenhuma raça encontrada</div>
+              <div className="px-4 py-3 text-sm text-ink-500">Nenhuma raca encontrada</div>
             ) : (
               breeds.map((b) => (
                 <button
                   key={b.id}
                   type="button"
                   onMouseDown={() => selectBreed(b.name)}
-                  className="w-full text-left px-4 py-2 text-sm hover:bg-brand-50 hover:text-brand-700"
+                  className="w-full text-left px-4 py-2 text-sm hover:bg-bblue-light hover:text-bblue transition-colors"
                 >
                   {b.name}
                 </button>
@@ -146,13 +146,13 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
         )}
       </div>
 
-      {/* Services */}
+      {/* Services — price is fixed, groomer only selects */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="label mb-0">Serviços Realizados</label>
+          <label className="label mb-0">Servicos Realizados</label>
           <button
             type="button"
-            onClick={() => append({ service: 0, price: '' })}
+            onClick={() => append({ service: 0 })}
             className="btn-secondary text-xs py-1 px-2"
           >
             <Plus size={14} /> Adicionar
@@ -160,64 +160,60 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
         </div>
 
         {fields.length === 0 && (
-          <p className="text-sm text-gray-400 py-3 text-center border border-dashed border-gray-200 rounded-lg">
-            Nenhum serviço adicionado. Clique em "Adicionar".
+          <p className="text-sm text-ink-300 py-3 text-center border border-dashed border-ink-100" style={{ borderRadius: '2px' }}>
+            Nenhum servico adicionado.
           </p>
         )}
 
         <div className="space-y-2">
-          {fields.map((field, idx) => (
-            <div key={field.id} className="flex gap-2 items-center">
-              <Controller
-                control={control}
-                name={`animal_services.${idx}.service`}
-                rules={{ required: true, min: 1 }}
-                render={({ field: f }) => (
-                  <select
-                    {...f}
-                    value={f.value}
-                    onChange={(e) => f.onChange(Number(e.target.value))}
-                    className="input flex-1"
-                  >
-                    <option value={0} disabled>
-                      Selecionar serviço...
-                    </option>
-                    {services.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              />
-              <div className="relative w-32">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
-                  €
-                </span>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  className="input pl-7"
-                  {...register(`animal_services.${idx}.price`)}
+          {fields.map((field, idx) => {
+            const selectedServiceId = watch(`animal_services.${idx}.service`)
+            const priceDisplay = selectedServiceId ? servicePrice(Number(selectedServiceId)) : ''
+            return (
+              <div key={field.id} className="flex gap-2 items-center">
+                <Controller
+                  control={control}
+                  name={`animal_services.${idx}.service`}
+                  rules={{ required: true, min: 1 }}
+                  render={({ field: f }) => (
+                    <select
+                      {...f}
+                      value={f.value}
+                      onChange={(e) => f.onChange(Number(e.target.value))}
+                      className="input flex-1"
+                    >
+                      <option value={0} disabled>Selecionar servico...</option>
+                      {services.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 />
+                {/* Price display only — not editable */}
+                {priceDisplay && (
+                  <span className="text-sm font-semibold text-bblue w-24 text-right shrink-0">
+                    {priceDisplay}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => remove(idx)}
+                  className="p-2 text-bred hover:bg-bred-light transition-colors"
+                  style={{ borderRadius: '2px' }}
+                >
+                  <Trash2 size={15} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => remove(idx)}
-                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
       {/* Notes */}
       <div>
-        <label className="label">Observações</label>
+        <label className="label">Observacoes</label>
         <textarea
           className="input resize-none"
           rows={2}
@@ -226,10 +222,8 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
         />
       </div>
 
-      <div className="flex gap-3 pt-2 border-t border-gray-100">
-        <button type="button" onClick={onCancel} className="btn-secondary flex-1">
-          Cancelar
-        </button>
+      <div className="flex gap-3 pt-2 border-t border-ink-100">
+        <button type="button" onClick={onCancel} className="btn-secondary flex-1">Cancelar</button>
         <button type="submit" disabled={isLoading} className="btn-primary flex-1">
           {isLoading ? 'A guardar...' : 'Guardar Animal'}
         </button>

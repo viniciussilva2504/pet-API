@@ -4,16 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: "#EFF6FF",
-          100: "#DBEAFE",
-          500: "#3B82F6",
-          600: "#2563EB",
-          700: "#1D4ED8",
-          900: "#1E3A5F",
-        },
+        // Bauhaus primary palette — use sparingly as accents
+        bblue:  { DEFAULT: '#1B4FFF', light: '#EEF2FF', dark: '#1239CC' },
+        bred:   { DEFAULT: '#E3000F', light: '#FFF0F0', dark: '#B0000B' },
+        byellow:{ DEFAULT: '#F5C800', light: '#FFFBEA', dark: '#C9A200' },
+        // Neutrals
+        ink:    { 900: '#111111', 700: '#333333', 500: '#666666', 300: '#AAAAAA', 100: '#F2F2F2' },
+        surface: '#FFFFFF',
+        canvas:  '#F5F5F5',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      borderRadius: {
+        DEFAULT: '2px',
+        sm: '2px',
+        md: '4px',
+        lg: '4px',
+        xl: '4px',
+        full: '9999px',
+      },
+      boxShadow: {
+        card: '0 1px 3px 0 rgba(0,0,0,0.08)',
+        focus: '0 0 0 2px #1B4FFF',
       },
     },
   },
   plugins: [],
-};
+}

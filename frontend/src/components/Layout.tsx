@@ -1,17 +1,31 @@
-import React from 'react'
+﻿import React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { PawPrint, LayoutDashboard, Settings, LogOut } from 'lucide-react'
+import {
+  LayoutDashboard, Settings, LogOut, Table2,
+  Users, BarChart2, Scissors,
+} from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
 
-const NAV = [
-  { to: '/', label: 'Início', icon: LayoutDashboard },
-  { to: '/settings', label: 'Configurações', icon: Settings },
+const GROOMER_NAV = [
+  { to: '/', label: 'Inicio', icon: LayoutDashboard },
+  { to: '/settings', label: 'Configuracoes', icon: Settings },
+]
+
+const MANAGER_NAV = [
+  { to: '/', label: 'Inicio', icon: LayoutDashboard },
+  { to: '/groomers', label: 'Groomers', icon: Users },
+  { to: '/analytics', label: 'Analise', icon: BarChart2 },
+  { to: '/settings', label: 'Servicos', icon: Scissors },
+  { to: '/matrix', label: 'Matriz', icon: Table2 },
 ]
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const logout = useAuthStore((s) => s.logout)
+  const isStaff = useAuthStore((s) => s.isStaff)
+
+  const nav = isStaff ? MANAGER_NAV : GROOMER_NAV
 
   function handleLogout() {
     logout()
@@ -19,41 +33,62 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex bg-canvas">
       {/* Sidebar */}
-      <aside className="w-56 bg-brand-900 text-white flex flex-col shrink-0">
-        <div className="px-5 py-6 flex items-center gap-2 border-b border-white/10">
-          <PawPrint size={24} className="text-brand-100" />
-          <span className="font-bold text-lg tracking-tight">PetGroom Log</span>
+      <aside
+        className="w-52 shrink-0 flex flex-col"
+        style={{ background: '#111111', borderRight: '1px solid #222' }}
+      >
+        {/* Logo */}
+        <div className="px-5 py-5 border-b border-white/10">
+          <span className="font-bold text-base tracking-tight text-white">PetGroom</span>
+          <span style={{ color: '#1B4FFF' }} className="font-bold text-base ml-0.5">Log</span>
+          {isStaff && (
+            <span className="ml-2 text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded-sm font-bold"
+              style={{ background: '#F5C800', color: '#111' }}>Gestor</span>
+          )}
         </div>
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                pathname === to
-                  ? 'bg-white/20 text-white'
-                  : 'text-white/70 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <Icon size={18} />
-              {label}
-            </Link>
-          ))}
+
+        {/* Nav */}
+        <nav className="flex-1 px-2 py-4 space-y-0.5">
+          {nav.map(({ to, label, icon: Icon }) => {
+            const active = pathname === to
+            return (
+              <Link
+                key={to}
+                to={to}
+                className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors"
+                style={{
+                  borderRadius: '2px',
+                  color: active ? '#fff' : '#888',
+                  background: active ? '#1B4FFF' : 'transparent',
+                }}
+                onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = '#1a1a1a' }}
+                onMouseLeave={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+              >
+                <Icon size={16} />
+                {label}
+              </Link>
+            )
+          })}
         </nav>
-        <div className="px-3 py-4 border-t border-white/10">
+
+        {/* Logout */}
+        <div className="px-2 py-3 border-t border-white/10">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-3 py-2 w-full rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 w-full text-sm font-medium transition-colors"
+            style={{ borderRadius: '2px', color: '#666' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff' }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = '#666' }}
           >
-            <LogOut size={18} />
+            <LogOut size={16} />
             Sair
           </button>
         </div>
       </aside>
 
-      {/* Main */}
+      {/* Content */}
       <main className="flex-1 overflow-auto">
         <div className="max-w-5xl mx-auto px-6 py-8">{children}</div>
       </main>

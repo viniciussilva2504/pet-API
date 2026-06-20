@@ -1,9 +1,10 @@
-export interface User {
+﻿export interface User {
   id: number
   username: string
   email: string
   first_name: string
   last_name: string
+  is_staff: boolean
 }
 
 export interface Store {
@@ -15,6 +16,8 @@ export interface Store {
 export interface Service {
   id: number
   name: string
+  price: string
+  is_active: boolean
   created_at: string
 }
 
@@ -41,7 +44,9 @@ export interface WorkSession {
   store: number
   store_name: string
   notes: string
+  is_complementary: boolean
   animals: AnimalEntry[]
+  total_value: string
   created_at: string
 }
 
@@ -51,7 +56,9 @@ export interface WorkSessionListItem {
   store: number
   store_name: string
   notes: string
+  is_complementary: boolean
   animal_count: number
+  total_value: string
   created_at: string
 }
 
@@ -70,7 +77,6 @@ export interface PaginatedResponse<T> {
 // Form types
 export interface AnimalServiceForm {
   service: number
-  price: string
 }
 
 export interface AnimalEntryForm {
@@ -80,3 +86,80 @@ export interface AnimalEntryForm {
   notes: string
   animal_services: AnimalServiceForm[]
 }
+
+// Manager types
+export interface GroomerUser {
+  id: number
+  username: string
+  email: string
+  first_name: string
+  last_name: string
+  full_name: string
+  is_active: boolean
+}
+
+export interface GroomerStoreAssignment {
+  id: number
+  groomer: number
+  groomer_username: string
+  groomer_full_name: string
+  store: number
+  store_name: string
+  assigned_at: string
+}
+
+export interface ServiceAnalyticsService {
+  service_id: number
+  service_name: string
+  unit_price: string
+  count: number
+  total_value: string
+}
+
+export interface ServiceAnalyticsGroomer {
+  service_name: string
+  username: string
+  full_name: string
+  count: number
+  total_value: string
+  last_date: string | null
+}
+
+export interface ServiceAnalyticsResponse {
+  filters: { service: string; start_date: string | null; end_date: string | null }
+  services: ServiceAnalyticsService[]
+  groomers: ServiceAnalyticsGroomer[]
+}
+
+export interface MatrixSessionItem {
+  id: number
+  date: string
+  store_name: string
+  animal_count: number
+  total_value: string
+  is_complementary: boolean
+}
+
+export interface MatrixGroomer {
+  id: number
+  username: string
+  full_name: string
+  sessions_count: number
+  animals_count: number
+  total_value: string
+  sessions: MatrixSessionItem[]
+}
+
+export interface MatrixSummary {
+  groomers_count: number
+  sessions_count: number
+  animals_count: number
+  total_value: string
+}
+
+export interface MatrixResponse {
+  range: { start_date: string | null; end_date: string | null }
+  summary: MatrixSummary
+  groomers: MatrixGroomer[]
+}
+

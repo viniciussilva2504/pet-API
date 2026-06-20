@@ -12,6 +12,7 @@ interface SessionForm {
   date: string
   store: number
   notes: string
+  is_complementary: boolean
 }
 
 export default function Dashboard() {
@@ -31,7 +32,7 @@ export default function Dashboard() {
   })
 
   const { register, handleSubmit, reset } = useForm<SessionForm>({
-    defaultValues: { date: new Date().toISOString().split('T')[0], store: 0, notes: '' },
+    defaultValues: { date: new Date().toISOString().split('T')[0], store: 0, notes: '', is_complementary: false },
   })
 
   const createMutation = useMutation({
@@ -151,6 +152,18 @@ export default function Dashboard() {
                 <label className="label">Observações</label>
                 <textarea className="input resize-none" rows={2} {...register('notes', { maxLength: 200 })} />
               </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="is_complementary"
+                  type="checkbox"
+                  className="w-4 h-4 accent-byellow"
+                  {...register('is_complementary')}
+                />
+                <label htmlFor="is_complementary" className="text-sm text-ink-700 cursor-pointer">
+                  Dia Complementar
+                  <span className="ml-1 text-xs text-ink-500">(feriado / dia extra — 40% groomer)</span>
+                </label>
+              </div>
               <div className="flex gap-3 pt-2">
                 <button type="button" className="btn-secondary flex-1" onClick={() => setShowNew(false)}>
                   Cancelar
@@ -166,12 +179,12 @@ export default function Dashboard() {
 
       {/* Sessions list */}
       {isLoading ? (
-        <div className="text-center py-12 text-gray-400">A carregar...</div>
+        <div className="text-center py-12 text-ink-300">A carregar...</div>
       ) : sessions.length === 0 ? (
         <div className="card p-12 text-center">
-          <Calendar size={40} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500 font-medium">Ainda sem dias de trabalho</p>
-          <p className="text-sm text-gray-400 mt-1">Clique em "Novo Dia" para começar.</p>
+          <Calendar size={40} className="mx-auto text-ink-100 mb-4" />
+          <p className="text-ink-500 font-medium">Ainda sem dias de trabalho</p>
+          <p className="text-sm text-ink-300 mt-1">Clique em "Novo Dia" para começar.</p>
         </div>
       ) : (
         <div className="space-y-6">

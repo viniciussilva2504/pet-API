@@ -4,10 +4,13 @@ from django.conf import settings
 
 class Store(models.Model):
     name = models.CharField(max_length=100, verbose_name='Nome da Loja')
+    # owner kept nullable for backward compat; new stores are system-wide (owner=NULL)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name='stores',
+        null=True,
+        blank=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -21,11 +24,20 @@ class Store(models.Model):
 
 
 class Service(models.Model):
+    """System-wide service catalog managed by managers. Price is fixed."""
     name = models.CharField(max_length=100, verbose_name='Nome do Serviço')
+    price = models.DecimalField(
+        max_digits=8, decimal_places=2, default=0,
+        verbose_name='Valor (€)',
+    )
+    is_active = models.BooleanField(default=True, verbose_name='Activo')
+    # owner kept nullable for backward compat; new services are system-wide
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name='services',
+        null=True,
+        blank=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -35,7 +47,7 @@ class Service(models.Model):
         verbose_name_plural = 'Serviços'
 
     def __str__(self):
-        return self.name
+        return f'{self.name} ({self.price} €)'
 
 
 class WorkSession(models.Model):
@@ -51,6 +63,11 @@ class WorkSession(models.Model):
         on_delete=models.CASCADE,
         related_name='work_sessions',
     )
+    is_complementary = models.BooleanField(
+        default=False,
+        verbose_name='Dia Complementar',
+        help_text='Feriado ou dia extra — groomer recebe 40% do faturamento',
+    )
     notes = models.TextField(blank=True, verbose_name='Observações')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -61,6 +78,30 @@ class WorkSession(models.Model):
 
     def __str__(self):
         return f"{self.date} — {self.store}"
+
+
+class GroomerStoreAssignment(models.Model):
+    """Manager assigns specific stores to each groomer."""
+    groomer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='store_assignments',
+    )
+    store = models.ForeignKey(
+        Store,
+        on_delete=models.CASCADE,
+        related_name='groomer_assignments',
+    )
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [['groomer', 'store']]
+        ordering = ['groomer__username', 'store__name']
+        verbose_name = 'Loja do Groomer'
+        verbose_name_plural = 'Lojas dos Groomers'
+
+    def __str__(self):
+        return f"{self.groomer.username} → {self.store.name}"
 
 
 class AnimalEntry(models.Model):

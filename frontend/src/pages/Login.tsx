@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
-import { PawPrint } from 'lucide-react'
-import { login, register as registerUser } from '../api/auth'
+import { login, register as registerUser, getMe } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 
 type Mode = 'login' | 'register'
@@ -26,6 +25,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const setTokens = useAuthStore((s) => s.setTokens)
+  const setStaff = useAuthStore((s) => s.setStaff)
 
   const loginForm = useForm<LoginForm>()
   const registerForm = useForm<RegisterForm>()
@@ -35,6 +35,11 @@ export default function Login() {
     try {
       const tokens = await login(data.username, data.password)
       setTokens(tokens.access, tokens.refresh)
+      // Fetch profile to get is_staff
+      try {
+        const me = await getMe()
+        setStaff(me.is_staff)
+      } catch { /* ignore */ }
       navigate('/')
     } catch {
       setError('Credenciais inválidas. Tente novamente.')
@@ -56,26 +61,29 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-900 to-brand-700 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#111111' }}>
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-4">
-            <PawPrint size={32} className="text-white" />
+          <div
+            className="inline-flex items-center justify-center w-16 h-16 mb-4"
+            style={{ backgroundColor: '#1B4FFF', borderRadius: '2px' }}
+          >
+            <span className="text-white font-black text-2xl tracking-tighter">PG</span>
           </div>
-          <h1 className="text-3xl font-bold text-white">PetGroom Log</h1>
-          <p className="text-brand-100 mt-1">Registo de serviços de grooming</p>
+          <h1 className="text-3xl font-black text-white tracking-tight">PetGroom Log</h1>
+          <p className="text-ink-500 mt-1 text-sm">Registo de serviços de grooming</p>
         </div>
 
         <div className="card p-8">
           {/* Tabs */}
-          <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
+          <div className="flex overflow-hidden border border-ink-100 mb-6" style={{ borderRadius: '2px' }}>
             {(['login', 'register'] as Mode[]).map((m) => (
               <button
                 key={m}
                 onClick={() => { setMode(m); setError('') }}
-                className={`flex-1 py-2 text-sm font-medium transition-colors ${
-                  mode === m ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+                className={`flex-1 py-2 text-sm font-bold tracking-wide transition-colors ${
+                  mode === m ? 'bg-bblue text-white' : 'bg-white text-ink-500 hover:bg-surface'
                 }`}
               >
                 {m === 'login' ? 'Entrar' : 'Criar Conta'}
@@ -84,7 +92,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+            <div className="mb-4 px-4 py-3 border border-bred text-sm text-bred" style={{ borderRadius: '2px' }}>
               {error}
             </div>
           )}
