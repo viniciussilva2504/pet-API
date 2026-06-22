@@ -61,7 +61,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#111111' }}>
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#ffffff' }}>
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -71,7 +71,7 @@ export default function Login() {
           >
             <span className="text-white font-black text-2xl tracking-tighter">PG</span>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">PetGroom Log</h1>
+          <h1 className="text-3xl font-black tracking-tight" style={{ color: '#1B4FFF' }}>PetGroom Log</h1>
           <p className="text-ink-500 mt-1 text-sm">Registo de serviços de grooming</p>
         </div>
 

@@ -4,9 +4,10 @@ import { Plus, Trash2, Store, Scissors } from 'lucide-react'
 import {
   getStores, createStore, deleteStore,
   getServices, createService, updateService, deleteService,
+  getMyAssignments, addMyStore, deleteAssignment,
 } from '../api/groomer'
 import { useAuthStore } from '../store/authStore'
-import type { Store as StoreType, Service } from '../types'
+import type { Store as StoreType, Service, GroomerStoreAssignment } from '../types'
 
 function TagSection({
   title, icon, items, placeholder, onCreate, onDelete,
@@ -136,12 +137,74 @@ function ServiceSection({ services, onAdd, onDelete, onToggle }: {
   )
 }
 
+function GroomerStoresSection({
+  assignments, onAdd, onRemove, error,
+}: {
+  assignments: GroomerStoreAssignment[]
+  onAdd: (name: string) => void
+  onRemove: (id: number) => void
+  error?: string
+}) {
+  const [input, setInput] = useState('')
+  function handleAdd() {
+    const name = input.trim()
+    if (!name) return
+    onAdd(name)
+    setInput('')
+  }
+  return (
+    <div className="card p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Store size={16} className="text-bblue" />
+        <h2 className="font-semibold text-ink-900 text-sm">Minhas Lojas</h2>
+        <span className="ml-auto text-xs text-ink-300">{assignments.length}</span>
+      </div>
+      <div className="flex gap-2 mb-1">
+        <input
+          className="input flex-1"
+          placeholder="Nome da loja"
+          value={input}
+          maxLength={100}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+        />
+        <button onClick={handleAdd} className="btn-primary px-3"><Plus size={15} /></button>
+      </div>
+      {error && (
+        <p className="text-xs text-bred mb-3">{error}</p>
+      )}
+      {assignments.length === 0 ? (
+        <p className="text-xs text-ink-300 text-center py-4 border border-dashed border-ink-100 mt-3" style={{ borderRadius: '2px' }}>
+          Nenhuma loja adicionada.
+        </p>
+      ) : (
+        <ul className="space-y-1 mt-3">
+          {assignments.map((a) => (
+            <li key={a.id} className="flex items-center justify-between px-3 py-2 bg-canvas group" style={{ borderRadius: '2px' }}>
+              <span className="text-sm text-ink-700">{a.store_name}</span>
+              <button onClick={() => onRemove(a.id)} className="opacity-0 group-hover:opacity-100 p-1 text-bred hover:text-bred-dark transition-all">
+                <Trash2 size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function Settings() {
   const qc = useQueryClient()
   const isStaff = useAuthStore((s) => s.isStaff)
 
   const { data: stores = [] } = useQuery<StoreType[]>({ queryKey: ['stores'], queryFn: getStores, staleTime: 1000 * 60 * 5 })
   const { data: services = [] } = useQuery<Service[]>({ queryKey: ['services'], queryFn: getServices, staleTime: 1000 * 60 * 5 })
+  const { data: myAssignments = [] } = useQuery<GroomerStoreAssignment[]>({
+    queryKey: ['my-assignments'],
+    queryFn: getMyAssignments,
+    enabled: !isStaff,
+    staleTime: 1000 * 60 * 5,
+  })
 
   const addStore = useMutation({ mutationFn: createStore, onSuccess: () => qc.invalidateQueries({ queryKey: ['stores'] }) })
   const removeStore = useMutation({ mutationFn: deleteStore, onSuccess: () => qc.invalidateQueries({ queryKey: ['stores'] }) })
@@ -151,15 +214,23 @@ export default function Settings() {
     mutationFn: ({ id, is_active }: { id: number; is_active: boolean }) => updateService(id, { is_active }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['services'] }),
   })
+  const addMyStoreMutation = useMutation({
+    mutationFn: addMyStore,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assignments'] }),
+  })
+  const removeMyStore = useMutation({
+    mutationFn: deleteAssignment,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assignments'] }),
+  })
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-ink-900">
-          {isStaff ? 'Configuracoes' : 'Servicos Disponiveis'}
+          {isStaff ? 'Configuracoes' : 'Configuracoes'}
         </h1>
         <p className="text-sm text-ink-500 mt-0.5">
-          {isStaff ? 'Gerir lojas e catalogo de servicos.' : 'Lista de servicos com precos fixos.'}
+          {isStaff ? 'Gerir lojas e catalogo de servicos.' : 'Gerir as suas lojas e consultar servicos.'}
         </p>
       </div>
 
@@ -181,22 +252,37 @@ export default function Settings() {
           />
         </div>
       ) : (
-        /* Groomer view: read-only service list */
-        <div className="card p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Scissors size={16} className="text-bblue" />
-            <h2 className="font-semibold text-ink-900 text-sm">Servicos</h2>
+        /* Groomer view: my stores + read-only service list */
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* My Stores */}
+          <GroomerStoresSection
+            assignments={myAssignments}
+            onAdd={(name) => addMyStoreMutation.mutate(name)}
+            onRemove={(id) => removeMyStore.mutate(id)}
+            error={addMyStoreMutation.error instanceof Error ? addMyStoreMutation.error.message : undefined}
+          />
+          {/* Services catalog (read-only) */}
+          <div className="card p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Scissors size={16} className="text-bblue" />
+              <h2 className="font-semibold text-ink-900 text-sm">Servicos</h2>
+              <span className="ml-auto text-xs text-ink-300">{services.length}</span>
+            </div>
+            {services.length === 0 ? (
+              <p className="text-xs text-ink-300 text-center py-4 border border-dashed border-ink-100" style={{ borderRadius: '2px' }}>Nenhum servico cadastrado.</p>
+            ) : (
+              <ul className="space-y-1">
+                {services.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between px-3 py-2 bg-canvas" style={{ borderRadius: '2px' }}>
+                    <span className="text-sm text-ink-700">{s.name}</span>
+                    <span className="text-xs font-semibold text-bblue">
+                      {Number(s.price).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <ul className="space-y-1">
-            {services.map((s) => (
-              <li key={s.id} className="flex items-center justify-between px-3 py-2 bg-canvas" style={{ borderRadius: '2px' }}>
-                <span className="text-sm text-ink-700">{s.name}</span>
-                <span className="text-xs font-semibold text-bblue">
-                  {Number(s.price).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </div>

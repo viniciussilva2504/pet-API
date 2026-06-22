@@ -59,6 +59,10 @@ export const getAssignments = (groomerId?: number) =>
   client.get<PaginatedResponse<GroomerStoreAssignment>>('/assignments/', {
     params: groomerId ? { groomer: groomerId } : {},
   }).then((r) => r.data.results)
+export const getMyAssignments = () =>
+  client.get<PaginatedResponse<GroomerStoreAssignment>>('/assignments/').then((r) => r.data.results)
+export const addMyStore = (name: string) =>
+  client.post<GroomerStoreAssignment>('/assignments/add-store/', { name }).then((r) => r.data)
 export const createAssignment = (groomer: number, store: number) =>
   client.post<GroomerStoreAssignment>('/assignments/', { groomer, store }).then((r) => r.data)
 export const deleteAssignment = (id: number) => client.delete(`/assignments/${id}/`)

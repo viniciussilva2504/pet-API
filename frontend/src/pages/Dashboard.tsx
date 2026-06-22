@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -7,6 +7,39 @@ import { getSessions, getStores, createSession, deleteSession, exportSessions } 
 import type { Store as StoreType, WorkSessionListItem } from '../types'
 
 const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+
+const DAYS_PT = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
+
+function formatDayLabel(dateStr: string): string {
+  // Parse as local date to avoid UTC offset shifting the day
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const d = new Date(year, month - 1, day)
+  const weekday = DAYS_PT[d.getDay()]
+  return `${weekday} ${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year} — `
+}
+
+const QUOTES = [
+  { text: 'A liderança não é uma posição ou um título. É uma acção e um exemplo.', book: 'O Monge e o Executivo', author: 'James C. Hunter' },
+  { text: 'Servir é dar do seu melhor a quem depende de si.', book: 'O Monge e o Executivo', author: 'James C. Hunter' },
+  { text: 'A mudança começa com um único pequeno hábito. Repita-o até se tornar quem você quer ser.', book: 'O Poder do Hábito', author: 'Charles Duhigg' },
+  { text: 'Não tente motivar-se. Construa os sistemas que tornam o bom comportamento inevitável.', book: 'O Poder do Hábito', author: 'Charles Duhigg' },
+  { text: 'Deixa. Deixa que as pessoas façam o que querem fazer e foca-te no que podes controlar: tu mesmo.', book: 'The Let Them Theory', author: 'Mel Robbins' },
+  { text: 'A sua energia é o seu recurso mais valioso. Invista-a onde faz diferença.', book: 'The Let Them Theory', author: 'Mel Robbins' },
+  { text: 'Melhoras de 1% por dia. Ao fim de um ano, serás 37 vezes melhor.', book: 'Atomic Habits', author: 'James Clear' },
+  { text: 'Não se eleva ao nível das suas metas. Cai ao nível dos seus sistemas.', book: 'Atomic Habits', author: 'James Clear' },
+  { text: 'A identidade vem de evidências. Cada acção é um voto para a pessoa que quer tornar-se.', book: 'Atomic Habits', author: 'James Clear' },
+  { text: 'O talento não basta. Pessoas com mentalidade de crescimento acreditam que podem desenvolver qualquer habilidade.', book: 'Mindset', author: 'Carol S. Dweck' },
+  { text: 'O esforço é o que transforma habilidade em realização.', book: 'Mindset', author: 'Carol S. Dweck' },
+  { text: 'Primeiro entenda. Depois seja entendido. Isso muda tudo nas relações.', book: 'Os 7 Hábitos das Pessoas Altamente Eficazes', author: 'Stephen Covey' },
+  { text: 'Comece com o fim em mente. Saiba para onde vai antes de dar o primeiro passo.', book: 'Os 7 Hábitos das Pessoas Altamente Eficazes', author: 'Stephen Covey' },
+  { text: 'As pessoas não se importam com o quanto sabe, até saberem o quanto se importa.', book: 'Como Fazer Amigos e Influenciar Pessoas', author: 'Dale Carnegie' },
+  { text: 'Um sorriso genuíno custa nada e vale tudo para quem o recebe.', book: 'Como Fazer Amigos e Influenciar Pessoas', author: 'Dale Carnegie' },
+  { text: 'Conhece o inimigo, conhece-te a ti mesmo. Em cem batalhas, nunca serás derrotado.', book: 'A Arte da Guerra', author: 'Sun Tzu' },
+  { text: 'A disciplina é a ponte entre os objectivos e a realização.', book: 'The 5 AM Club', author: 'Robin Sharma' },
+  { text: 'As horas da manhã mais silenciosas são as mais produtivas. Proteja-as.', book: 'The 5 AM Club', author: 'Robin Sharma' },
+  { text: 'Não espere por inspiração. A acção cria a motivação, não o contrário.', book: 'Faça o Trabalho', author: 'Steven Pressfield' },
+  { text: 'Cada dia é uma nova oportunidade de construir algo extraordinário, um serviço de cada vez.', book: 'Drive', author: 'Daniel Pink' },
+]
 
 interface SessionForm {
   date: string
@@ -20,6 +53,9 @@ export default function Dashboard() {
   const [showNew, setShowNew] = useState(false)
   const [filterStart, setFilterStart] = useState('')
   const [filterEnd, setFilterEnd] = useState('')
+
+  // Pick a stable random quote per session (changes on page refresh, not on re-render)
+  const quote = useRef(QUOTES[Math.floor(Math.random() * QUOTES.length)]).current
 
   const { data: sessions = [], isLoading } = useQuery<WorkSessionListItem[]>({
     queryKey: ['sessions', filterStart, filterEnd],
@@ -77,16 +113,34 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900">Dias de Trabalho</h1>
           <p className="text-sm text-gray-500 mt-0.5">Registe os seus serviços diários</p>
+          {/* Motivational quote */}
+          <div className="mt-3 flex items-start gap-2 max-w-lg">
+            <span className="text-bblue mt-0.5 shrink-0" style={{ fontSize: 14 }}>❝</span>
+            <div>
+              <p className="text-sm text-ink-700 italic leading-snug">{quote.text}</p>
+              <p className="text-xs text-ink-400 mt-0.5">
+                <span className="font-medium text-ink-500">{quote.book}</span>
+                {' '}— {quote.author}
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0">
           <button onClick={handleExport} className="btn-secondary">
             <Download size={16} /> Exportar XLSX
           </button>
-          <button onClick={() => setShowNew(true)} className="btn-primary">
+          <button
+            onClick={() => {
+              const today = new Date().toISOString().split('T')[0]
+              reset({ date: today, store: 0, notes: formatDayLabel(today), is_complementary: false })
+              setShowNew(true)
+            }}
+            className="btn-primary"
+          >
             <Plus size={16} /> Novo Dia
           </button>
         </div>

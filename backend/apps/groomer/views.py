@@ -138,14 +138,41 @@ class AnimalEntryViewSet(viewsets.ModelViewSet):
 
 class GroomerStoreAssignmentViewSet(viewsets.ModelViewSet):
     serializer_class = GroomerStoreAssignmentSerializer
-    permission_classes = [IsManager]
+
+    def get_permissions(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return [IsManager()]
+        return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
+        user = self.request.user
         qs = GroomerStoreAssignment.objects.select_related('groomer', 'store')
-        groomer_id = self.request.query_params.get('groomer')
-        if groomer_id:
-            qs = qs.filter(groomer_id=groomer_id)
-        return qs
+        if _is_manager(user):
+            groomer_id = self.request.query_params.get('groomer')
+            if groomer_id:
+                qs = qs.filter(groomer_id=groomer_id)
+            return qs
+        return qs.filter(groomer=user)
+
+    def destroy(self, request, *args, **kwargs):
+        obj = self.get_object()
+        if not _is_manager(request.user) and obj.groomer != request.user:
+            return Response({'detail': 'Não pode remover lojas de outros groomers.'}, status=403)
+        return super().destroy(request, *args, **kwargs)
+
+    @action(detail=False, methods=['post'], url_path='add-store', permission_classes=[permissions.IsAuthenticated])
+    def add_store(self, request):
+        name = request.data.get('name', '').strip()
+        if not name:
+            return Response({'detail': 'Nome da loja é obrigatório.'}, status=status.HTTP_400_BAD_REQUEST)
+        store, _ = Store.objects.get_or_create(name=name)
+        assignment, created = GroomerStoreAssignment.objects.get_or_create(
+            groomer=request.user, store=store
+        )
+        if not created:
+            return Response({'detail': 'Já está atribuído a esta loja.'}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = self.get_serializer(assignment)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class ServiceAnalyticsView(APIView):

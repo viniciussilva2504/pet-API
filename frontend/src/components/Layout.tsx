@@ -37,11 +37,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside
         className="w-52 shrink-0 flex flex-col"
-        style={{ background: '#111111', borderRight: '1px solid #222' }}
+        style={{ background: '#ffffff', borderRight: '1px solid #e5e5e5' }}
       >
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-white/10">
-          <span className="font-bold text-base tracking-tight text-white">PetGroom</span>
+        <div className="px-5 py-5 border-b border-black/10">
+          <span className="font-bold text-base tracking-tight text-ink-900">PetGroom</span>
           <span style={{ color: '#1B4FFF' }} className="font-bold text-base ml-0.5">Log</span>
           {isStaff && (
             <span className="ml-2 text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded-sm font-bold"
@@ -63,7 +63,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   color: active ? '#fff' : '#888',
                   background: active ? '#1B4FFF' : 'transparent',
                 }}
-                onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = '#1a1a1a' }}
+                onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = '#f0f0f0' }}
                 onMouseLeave={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
               >
                 <Icon size={16} />
@@ -74,12 +74,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Logout */}
-        <div className="px-2 py-3 border-t border-white/10">
+        <div className="px-2 py-3 border-t border-black/10">
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 w-full text-sm font-medium transition-colors"
             style={{ borderRadius: '2px', color: '#666' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#111' }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = '#666' }}
           >
             <LogOut size={16} />
