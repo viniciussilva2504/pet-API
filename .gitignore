@@ -55,3 +55,13 @@ desktop.ini
 # Excel exports (dados reais)
 *.xlsx
 *.xls
+
+# Standalone reference/prototype checkouts (nested git repos, not submodules —
+# kept locally for reference, intentionally not tracked by this repo)
+/groomingtime/
+/awesome-claude-code-subagents/
+/awesome-design-md/
+
+# Ad-hoc tooling used to generate README media (screenshots/GIF), not a
+# project dependency — see docs/screenshots/README.md for regeneration steps
+.readme-media/
