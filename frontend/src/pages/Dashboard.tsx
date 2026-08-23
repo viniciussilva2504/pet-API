@@ -264,9 +264,22 @@ export default function Dashboard() {
                           <div className="flex items-center gap-2">
                             <Store size={14} className="text-gray-400 shrink-0" />
                             <span className="font-medium text-gray-900">{session.store_name}</span>
+                            {session.is_complementary && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                                complementar
+                              </span>
+                            )}
                           </div>
                           <p className="text-sm text-gray-500 mt-0.5">
                             {session.animal_count} animal{session.animal_count !== 1 ? 'is' : ''}
+                            {' · '}
+                            {Number(session.total_value).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+                            {Number(session.commission_value) > 0 && (
+                              <span className="text-amber-700">
+                                {' · comissão '}
+                                {Number(session.commission_value).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+                              </span>
+                            )}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">

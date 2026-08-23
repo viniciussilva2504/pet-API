@@ -89,10 +89,26 @@ export default function WorkSessionPage() {
           >
             <ArrowLeft size={15} /> Voltar
           </button>
-          <h1 className="text-2xl font-bold text-gray-900 capitalize">{dateFormatted}</h1>
+          <h1 className="text-2xl font-bold text-gray-900 capitalize">
+            {dateFormatted}
+            {session.is_complementary && (
+              <span className="ml-2 align-middle text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                complementar
+              </span>
+            )}
+          </h1>
           <p className="text-gray-500 text-sm mt-0.5">
             🏪 {session.store_name} · {session.animals.length} animal
             {session.animals.length !== 1 ? 'is' : ''}
+            {' · '}
+            {Number(session.total_value).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+            {Number(session.commission_value) > 0 && (
+              <span className="text-amber-700">
+                {' · comissão '}
+                {Number(session.commission_value).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
+                {' '}({session.commission_rate}%)
+              </span>
+            )}
           </p>
         </div>
         <div className="flex gap-2 shrink-0">

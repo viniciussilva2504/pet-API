@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.conf import settings
 
@@ -132,6 +134,40 @@ class AnimalEntry(models.Model):
 
     def __str__(self):
         return f"{self.animal_name} ({self.breed or self.animal_type})"
+
+
+class CommissionSettings(models.Model):
+    """Global, manager-editable commission percentages. Singleton (pk=1)."""
+    normal_rate = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal('0.00'),
+        verbose_name='Comissão em Dia Normal (%)',
+        help_text='Percentagem do faturamento do dia paga ao groomer em dias normais.',
+    )
+    complementary_rate = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal('40.00'),
+        verbose_name='Comissão em Dia Complementar (%)',
+        help_text='Percentagem do faturamento do dia paga ao groomer em feriados/dias extra.',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Configuração de Comissão'
+        verbose_name_plural = 'Configuração de Comissão'
+
+    def __str__(self):
+        return f'Normal: {self.normal_rate}% · Complementar: {self.complementary_rate}%'
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def rate_for(self, is_complementary):
+        return self.complementary_rate if is_complementary else self.normal_rate
+
+    def commission_for(self, total_value, is_complementary):
+        rate = self.rate_for(is_complementary)
+        return (Decimal(total_value) * rate / Decimal('100')).quantize(Decimal('0.01'))
 
 
 class AnimalService(models.Model):

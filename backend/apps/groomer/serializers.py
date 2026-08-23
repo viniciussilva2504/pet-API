@@ -1,5 +1,8 @@
 from rest_framework import serializers
-from .models import Store, Service, WorkSession, AnimalEntry, AnimalService, GroomerStoreAssignment
+from .models import (
+    Store, Service, WorkSession, AnimalEntry, AnimalService,
+    GroomerStoreAssignment, CommissionSettings,
+)
 
 
 class StoreSerializer(serializers.ModelSerializer):
@@ -62,16 +65,36 @@ class AnimalEntrySerializer(serializers.ModelSerializer):
         return instance
 
 
-class WorkSessionListSerializer(serializers.ModelSerializer):
+def _session_total_value(obj):
+    from django.db.models import Sum
+    from decimal import Decimal
+    return obj.animals.aggregate(t=Sum('animal_services__price'))['t'] or Decimal('0')
+
+
+class CommissionFieldsMixin:
+    """Adds commission_rate/commission_value, computed from the global CommissionSettings."""
+
+    def get_commission_rate(self, obj):
+        return str(CommissionSettings.get_solo().rate_for(obj.is_complementary))
+
+    def get_commission_value(self, obj):
+        settings_obj = CommissionSettings.get_solo()
+        total = _session_total_value(obj)
+        return str(settings_obj.commission_for(total, obj.is_complementary))
+
+
+class WorkSessionListSerializer(CommissionFieldsMixin, serializers.ModelSerializer):
     store_name = serializers.CharField(source='store.name', read_only=True)
     animal_count = serializers.SerializerMethodField()
     total_value = serializers.SerializerMethodField()
+    commission_rate = serializers.SerializerMethodField()
+    commission_value = serializers.SerializerMethodField()
 
     class Meta:
         model = WorkSession
         fields = [
-            'id', 'date', 'store', 'store_name', 'notes',
-            'is_complementary', 'animal_count', 'total_value', 'created_at',
+            'id', 'date', 'store', 'store_name', 'notes', 'is_complementary',
+            'animal_count', 'total_value', 'commission_rate', 'commission_value', 'created_at',
         ]
         read_only_fields = ['created_at']
 
@@ -79,30 +102,33 @@ class WorkSessionListSerializer(serializers.ModelSerializer):
         return obj.animals.count()
 
     def get_total_value(self, obj):
-        from django.db.models import Sum
-        from decimal import Decimal
-        total = obj.animals.aggregate(t=Sum('animal_services__price'))['t'] or Decimal('0')
-        return str(total)
+        return str(_session_total_value(obj))
 
 
-class WorkSessionDetailSerializer(serializers.ModelSerializer):
+class WorkSessionDetailSerializer(CommissionFieldsMixin, serializers.ModelSerializer):
     store_name = serializers.CharField(source='store.name', read_only=True)
     animals = AnimalEntrySerializer(many=True, read_only=True)
     total_value = serializers.SerializerMethodField()
+    commission_rate = serializers.SerializerMethodField()
+    commission_value = serializers.SerializerMethodField()
 
     class Meta:
         model = WorkSession
         fields = [
-            'id', 'date', 'store', 'store_name', 'notes',
-            'is_complementary', 'animals', 'total_value', 'created_at',
+            'id', 'date', 'store', 'store_name', 'notes', 'is_complementary',
+            'animals', 'total_value', 'commission_rate', 'commission_value', 'created_at',
         ]
         read_only_fields = ['created_at']
 
     def get_total_value(self, obj):
-        from django.db.models import Sum
-        from decimal import Decimal
-        total = obj.animals.aggregate(t=Sum('animal_services__price'))['t'] or Decimal('0')
-        return str(total)
+        return str(_session_total_value(obj))
+
+
+class CommissionSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CommissionSettings
+        fields = ['normal_rate', 'complementary_rate', 'updated_at']
+        read_only_fields = ['updated_at']
 
 
 class WorkSessionCreateSerializer(serializers.ModelSerializer):

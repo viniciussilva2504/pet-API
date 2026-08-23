@@ -1,13 +1,14 @@
-﻿import React, { useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2, Store, Scissors } from 'lucide-react'
+import { Plus, Trash2, Store, Scissors, Percent } from 'lucide-react'
 import {
   getStores, createStore, deleteStore,
   getServices, createService, updateService, deleteService,
   getMyAssignments, addMyStore, deleteAssignment,
+  getCommissionSettings, updateCommissionSettings,
 } from '../api/groomer'
 import { useAuthStore } from '../store/authStore'
-import type { Store as StoreType, Service, GroomerStoreAssignment } from '../types'
+import type { Store as StoreType, Service, GroomerStoreAssignment, CommissionSettings } from '../types'
 
 function TagSection({
   title, icon, items, placeholder, onCreate, onDelete,
@@ -193,6 +194,78 @@ function GroomerStoresSection({
   )
 }
 
+function CommissionSection({ settings, onSave, saving }: {
+  settings?: CommissionSettings
+  onSave: (payload: { normal_rate: string; complementary_rate: string }) => void
+  saving: boolean
+}) {
+  const [normalRate, setNormalRate] = useState('')
+  const [complementaryRate, setComplementaryRate] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    if (settings) {
+      setNormalRate(settings.normal_rate)
+      setComplementaryRate(settings.complementary_rate)
+    }
+  }, [settings])
+
+  const dirty = settings
+    ? normalRate !== settings.normal_rate || complementaryRate !== settings.complementary_rate
+    : false
+
+  function handleSave() {
+    onSave({ normal_rate: normalRate, complementary_rate: complementaryRate })
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
+
+  return (
+    <div className="card p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Percent size={16} className="text-bblue" />
+        <h2 className="font-semibold text-ink-900 text-sm">Comissões dos Groomers</h2>
+      </div>
+      <p className="text-xs text-ink-500 mb-4">
+        Percentagem do faturamento do dia paga ao groomer. Aplicada automaticamente na Matriz e no export.
+      </p>
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="label">Dia Normal (%)</label>
+          <div className="relative">
+            <input
+              type="number" step="0.01" min="0" max="100"
+              className="input pr-7"
+              value={normalRate}
+              onChange={(e) => setNormalRate(e.target.value)}
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 text-sm">%</span>
+          </div>
+        </div>
+        <div>
+          <label className="label">Dia Complementar (%)</label>
+          <div className="relative">
+            <input
+              type="number" step="0.01" min="0" max="100"
+              className="input pr-7"
+              value={complementaryRate}
+              onChange={(e) => setComplementaryRate(e.target.value)}
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 text-sm">%</span>
+          </div>
+        </div>
+      </div>
+      <button
+        onClick={handleSave}
+        disabled={!dirty || saving}
+        className="btn-primary text-sm disabled:opacity-40"
+      >
+        {saved ? 'Guardado ✓' : 'Guardar'}
+      </button>
+    </div>
+  )
+}
+
 export default function Settings() {
   const qc = useQueryClient()
   const isStaff = useAuthStore((s) => s.isStaff)
@@ -204,6 +277,12 @@ export default function Settings() {
     queryFn: getMyAssignments,
     enabled: !isStaff,
     staleTime: 1000 * 60 * 5,
+  })
+  const { data: commissionSettings } = useQuery<CommissionSettings>({
+    queryKey: ['commission-settings'],
+    queryFn: getCommissionSettings,
+    enabled: isStaff,
+    staleTime: 1000 * 60,
   })
 
   const addStore = useMutation({ mutationFn: createStore, onSuccess: () => qc.invalidateQueries({ queryKey: ['stores'] }) })
@@ -221,6 +300,10 @@ export default function Settings() {
   const removeMyStore = useMutation({
     mutationFn: deleteAssignment,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assignments'] }),
+  })
+  const saveCommission = useMutation({
+    mutationFn: updateCommissionSettings,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['commission-settings'] }),
   })
 
   return (
@@ -249,6 +332,11 @@ export default function Settings() {
             onAdd={(p) => addService.mutate(p)}
             onDelete={(id) => removeService.mutate(id)}
             onToggle={(id, is_active) => toggleService.mutate({ id, is_active })}
+          />
+          <CommissionSection
+            settings={commissionSettings}
+            onSave={(p) => saveCommission.mutate(p)}
+            saving={saveCommission.isPending}
           />
         </div>
       ) : (

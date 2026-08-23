@@ -2,15 +2,20 @@
 from decimal import Decimal
 from django.conf import settings
 from django.core.cache import cache
-from django.db.models import Count, Sum, Value, DecimalField, Max
+from django.db.models import Count, ProtectedError, Sum, Value, DecimalField, Max
 from django.db.models.functions import Coalesce
 from django.http import HttpResponse
+from django.utils.dateparse import parse_date
 from rest_framework import viewsets, status, permissions
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Store, Service, WorkSession, AnimalEntry, AnimalService, GroomerStoreAssignment
+from .models import (
+    Store, Service, WorkSession, AnimalEntry, AnimalService,
+    GroomerStoreAssignment, CommissionSettings,
+)
 from .serializers import (
     StoreSerializer,
     ServiceSerializer,
@@ -19,12 +24,21 @@ from .serializers import (
     WorkSessionCreateSerializer,
     AnimalEntrySerializer,
     GroomerStoreAssignmentSerializer,
+    CommissionSettingsSerializer,
 )
 from .exports import generate_xlsx
 
 
 def _is_manager(user):
     return user.is_authenticated and user.is_staff
+
+
+def _parse_date_param(name, value):
+    """Validate a date-filter query param, raising DRF's 400 instead of a 500."""
+    parsed = parse_date(value)
+    if parsed is None:
+        raise ValidationError({name: ['Data inválida. Use o formato AAAA-MM-DD.']})
+    return parsed
 
 
 class IsManager(permissions.BasePermission):
@@ -49,6 +63,15 @@ class StoreViewSet(viewsets.ModelViewSet):
             return [IsManager()]
         return [permissions.IsAuthenticated()]
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {'detail': 'Não é possível remover esta loja: existem dias de trabalho associados a ela.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+
 
 class ServiceViewSet(viewsets.ModelViewSet):
     serializer_class = ServiceSerializer
@@ -63,6 +86,15 @@ class ServiceViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=None)
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {'detail': 'Não é possível remover este serviço: já existem registos que o usam.'},
+                status=status.HTTP_409_CONFLICT,
+            )
 
 
 class WorkSessionViewSet(viewsets.ModelViewSet):
@@ -83,9 +115,9 @@ class WorkSessionViewSet(viewsets.ModelViewSet):
         end_date = self.request.query_params.get('end_date')
         store = self.request.query_params.get('store')
         if start_date:
-            qs = qs.filter(date__gte=start_date)
+            qs = qs.filter(date__gte=_parse_date_param('start_date', start_date))
         if end_date:
-            qs = qs.filter(date__lte=end_date)
+            qs = qs.filter(date__lte=_parse_date_param('end_date', end_date))
         if store:
             qs = qs.filter(store_id=store)
         return qs
@@ -132,7 +164,12 @@ class AnimalEntryViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         session_id = self.request.data.get('work_session')
-        session = WorkSession.objects.get(id=session_id, groomer=self.request.user)
+        user = self.request.user
+        qs = WorkSession.objects.all() if _is_manager(user) else WorkSession.objects.filter(groomer=user)
+        try:
+            session = qs.get(id=session_id)
+        except (WorkSession.DoesNotExist, ValueError, TypeError):
+            raise NotFound('Sessão de trabalho não encontrada.')
         serializer.save(work_session=session)
 
 
@@ -175,6 +212,23 @@ class GroomerStoreAssignmentViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+class CommissionSettingsView(APIView):
+    """Manager-only: read/update the global commission percentages."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        serializer = CommissionSettingsSerializer(CommissionSettings.get_solo())
+        return Response(serializer.data)
+
+    def patch(self, request):
+        if not _is_manager(request.user):
+            return Response({'detail': 'Apenas gestores podem alterar as comissões.'}, status=403)
+        serializer = CommissionSettingsSerializer(CommissionSettings.get_solo(), data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
 class ServiceAnalyticsView(APIView):
     permission_classes = [IsManager]
 
@@ -191,9 +245,9 @@ class ServiceAnalyticsView(APIView):
         if service_name:
             qs = qs.filter(service__name__icontains=service_name)
         if start_date:
-            qs = qs.filter(animal_entry__work_session__date__gte=start_date)
+            qs = qs.filter(animal_entry__work_session__date__gte=_parse_date_param('start_date', start_date))
         if end_date:
-            qs = qs.filter(animal_entry__work_session__date__lte=end_date)
+            qs = qs.filter(animal_entry__work_session__date__lte=_parse_date_param('end_date', end_date))
 
         service_summary = (
             qs.values('service__id', 'service__name', 'service__price')
@@ -300,9 +354,9 @@ class ManagerMatrixView(APIView):
 
         sessions_qs = WorkSession.objects.select_related('groomer', 'store')
         if start_date:
-            sessions_qs = sessions_qs.filter(date__gte=start_date)
+            sessions_qs = sessions_qs.filter(date__gte=_parse_date_param('start_date', start_date))
         if end_date:
-            sessions_qs = sessions_qs.filter(date__lte=end_date)
+            sessions_qs = sessions_qs.filter(date__lte=_parse_date_param('end_date', end_date))
 
         groomer_rows = sessions_qs.values(
             'groomer_id', 'groomer__username', 'groomer__first_name', 'groomer__last_name',
@@ -325,16 +379,23 @@ class ManagerMatrixView(APIView):
             ),
         ).order_by('-date', '-id')
 
+        commission_settings = CommissionSettings.get_solo()
+
         sessions_by_groomer = {}
+        commission_by_groomer = {}
         for row in session_rows:
             gid = row['groomer_id']
+            commission_value = commission_settings.commission_for(row['total_value'], row['is_complementary'])
             sessions_by_groomer.setdefault(gid, []).append({
                 'id': row['id'], 'date': row['date'],
                 'store_name': row['store__name'],
                 'animal_count': row['animal_count'],
                 'total_value': str(row['total_value']),
                 'is_complementary': row['is_complementary'],
+                'commission_rate': str(commission_settings.rate_for(row['is_complementary'])),
+                'commission_value': str(commission_value),
             })
+            commission_by_groomer[gid] = commission_by_groomer.get(gid, Decimal('0')) + commission_value
 
         groomers = []
         for row in groomer_rows:
@@ -346,17 +407,24 @@ class ManagerMatrixView(APIView):
                 'sessions_count': row['sessions_count'],
                 'animals_count': row['animals_count'],
                 'total_value': str(Decimal(str(row['total_value']))),
+                'total_commission': str(commission_by_groomer.get(row['groomer_id'], Decimal('0'))),
                 'sessions': sessions_by_groomer.get(row['groomer_id'], []),
             })
 
         total = sum((Decimal(g['total_value']) for g in groomers), Decimal('0'))
+        total_commission = sum((Decimal(g['total_commission']) for g in groomers), Decimal('0'))
         return Response({
             'range': {'start_date': start_date, 'end_date': end_date},
+            'commission_rates': {
+                'normal_rate': str(commission_settings.normal_rate),
+                'complementary_rate': str(commission_settings.complementary_rate),
+            },
             'summary': {
                 'groomers_count': len(groomers),
                 'sessions_count': sum(g['sessions_count'] for g in groomers),
                 'animals_count': sum(g['animals_count'] for g in groomers),
                 'total_value': str(total),
+                'total_commission': str(total_commission),
             },
             'groomers': groomers,
         })

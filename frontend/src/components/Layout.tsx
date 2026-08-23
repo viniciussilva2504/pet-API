@@ -2,13 +2,14 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Settings, LogOut, Table2,
-  Users, BarChart2, Scissors,
+  Users, BarChart2, Scissors, Dog,
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
 
 const GROOMER_NAV = [
   { to: '/', label: 'Inicio', icon: LayoutDashboard },
   { to: '/settings', label: 'Configuracoes', icon: Settings },
+  { to: '/groomingtime', label: 'GroomingTime', icon: Dog },
 ]
 
 const MANAGER_NAV = [
@@ -16,6 +17,7 @@ const MANAGER_NAV = [
   { to: '/groomers', label: 'Groomers', icon: Users },
   { to: '/analytics', label: 'Analise', icon: BarChart2 },
   { to: '/settings', label: 'Servicos', icon: Scissors },
+  { to: '/groomingtime', label: 'GroomingTime', icon: Dog },
   { to: '/matrix', label: 'Matriz', icon: Table2 },
 ]
 

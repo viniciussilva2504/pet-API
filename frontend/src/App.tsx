@@ -10,6 +10,7 @@ import Settings from './pages/Settings'
 import Matrix from './pages/Matrix'
 import GroomerManagement from './pages/GroomerManagement'
 import ServiceAnalytics from './pages/ServiceAnalytics'
+import GroomingTime from './pages/GroomingTime'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/" element={<Wrap><Dashboard /></Wrap>} />
           <Route path="/session/:id" element={<Wrap><WorkSessionPage /></Wrap>} />
           <Route path="/settings" element={<Wrap><Settings /></Wrap>} />
+          <Route path="/groomingtime" element={<Wrap><GroomingTime /></Wrap>} />
           <Route path="/matrix" element={<Wrap><Matrix /></Wrap>} />
           <Route path="/groomers" element={<Wrap><GroomerManagement /></Wrap>} />
           <Route path="/analytics" element={<Wrap><ServiceAnalytics /></Wrap>} />

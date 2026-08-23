@@ -10,6 +10,7 @@ import type {
   MatrixResponse,
   GroomerStoreAssignment,
   ServiceAnalyticsResponse,
+  CommissionSettings,
 } from '../types'
 
 // Stores
@@ -70,3 +71,9 @@ export const deleteAssignment = (id: number) => client.delete(`/assignments/${id
 // Service Analytics
 export const getServiceAnalytics = (params?: { service?: string; start_date?: string; end_date?: string }) =>
   client.get<ServiceAnalyticsResponse>('/analytics/services/', { params }).then((r) => r.data)
+
+// Commission Settings
+export const getCommissionSettings = () =>
+  client.get<CommissionSettings>('/commission-settings/').then((r) => r.data)
+export const updateCommissionSettings = (payload: { normal_rate?: string; complementary_rate?: string }) =>
+  client.patch<CommissionSettings>('/commission-settings/', payload).then((r) => r.data)

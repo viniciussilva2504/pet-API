@@ -9,6 +9,7 @@ from .views import (
     ServiceAnalyticsView,
     BreedsView,
     ManagerMatrixView,
+    CommissionSettingsView,
 )
 
 router = DefaultRouter()
@@ -23,4 +24,5 @@ urlpatterns = [
     path('breeds/', BreedsView.as_view(), name='breeds'),
     path('matrix/', ManagerMatrixView.as_view(), name='manager-matrix'),
     path('analytics/services/', ServiceAnalyticsView.as_view(), name='service-analytics'),
+    path('commission-settings/', CommissionSettingsView.as_view(), name='commission-settings'),
 ]

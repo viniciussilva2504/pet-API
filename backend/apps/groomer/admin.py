@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Store, Service, WorkSession, AnimalEntry, AnimalService
+from .models import Store, Service, WorkSession, AnimalEntry, AnimalService, CommissionSettings
 
 
 class AnimalServiceInline(admin.TabularInline):
@@ -36,3 +36,8 @@ class WorkSessionAdmin(admin.ModelAdmin):
 class AnimalEntryAdmin(admin.ModelAdmin):
     list_display = ['animal_name', 'animal_type', 'breed', 'work_session']
     inlines = [AnimalServiceInline]
+
+
+@admin.register(CommissionSettings)
+class CommissionSettingsAdmin(admin.ModelAdmin):
+    list_display = ['normal_rate', 'complementary_rate', 'updated_at']
