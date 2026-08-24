@@ -41,9 +41,11 @@ const DEMO_USER = { username: 'demo_manager', password: 'Demo12345!' }
 
 const VIDEO_DIR = path.join(REPO_ROOT, 'scripts', 'capture', '.tmp-video')
 
-async function settle(page) {
+const SCREEN_HOLD_MS = 5000 // cada tela fica visível pelo menos este tempo no vídeo/GIF
+
+async function settle(page, holdMs = SCREEN_HOLD_MS) {
   await page.waitForLoadState('networkidle')
-  await page.waitForTimeout(350) // deixa transições/animações CSS assentarem
+  await page.waitForTimeout(holdMs)
 }
 
 async function shot(page, name) {
@@ -136,9 +138,13 @@ async function main() {
   const videoPath = path.join(VIDEO_DIR, videoFile)
   const palettePath = path.join(VIDEO_DIR, 'palette.png')
 
-  await run('ffmpeg', ['-y', '-i', videoPath, '-vf', 'fps=10,scale=960:-1:flags=lanczos,palettegen', palettePath])
+  // fps mais baixo do que o padrão (10) porque agora cada tela fica parada
+  // por SCREEN_HOLD_MS — não há ganho em amostrar um frame estático a 10fps,
+  // e isso mantém o tamanho do ficheiro razoável com o vídeo bem mais longo.
+  const GIF_FPS = 6
+  await run('ffmpeg', ['-y', '-i', videoPath, '-vf', `fps=${GIF_FPS},scale=960:-1:flags=lanczos,palettegen`, palettePath])
   await run('ffmpeg', ['-y', '-i', videoPath, '-i', palettePath,
-    '-filter_complex', 'fps=10,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse',
+    '-filter_complex', `fps=${GIF_FPS},scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse`,
     GIF_PATH])
   console.log(`  ✓ ${path.relative(REPO_ROOT, GIF_PATH)}`)
 
