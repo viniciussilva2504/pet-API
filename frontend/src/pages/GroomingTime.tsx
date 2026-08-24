@@ -44,8 +44,8 @@ export default function GroomingTime() {
               onClick={() => setTab(key)}
               className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2"
               style={{
-                borderColor: active ? '#1B4FFF' : 'transparent',
-                color: active ? '#1B4FFF' : '#666666',
+                borderColor: active ? '#111111' : 'transparent',
+                color: active ? '#111111' : '#666666',
               }}
             >
               <Icon size={15} />

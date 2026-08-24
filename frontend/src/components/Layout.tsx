@@ -63,7 +63,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 style={{
                   borderRadius: '2px',
                   color: active ? '#fff' : '#888',
-                  background: active ? '#1B4FFF' : 'transparent',
+                  background: active ? '#111111' : 'transparent',
                 }}
                 onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = '#f0f0f0' }}
                 onMouseLeave={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}

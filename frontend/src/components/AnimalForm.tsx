@@ -95,9 +95,9 @@ export default function AnimalForm({ initial, onSubmit, onCancel, isLoading }: P
                     className="flex-1 py-2 text-sm font-medium transition-colors border"
                     style={{
                       borderRadius: '2px',
-                      background: field.value === t ? '#1B4FFF' : '#fff',
+                      background: field.value === t ? '#111111' : '#fff',
                       color: field.value === t ? '#fff' : '#444',
-                      borderColor: field.value === t ? '#1B4FFF' : '#ddd',
+                      borderColor: field.value === t ? '#111111' : '#ddd',
                     }}
                   >
                     {t === 'dog' ? 'Cao' : 'Gato'}

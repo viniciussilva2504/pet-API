@@ -1,21 +1,19 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Bauhaus base ──────────────────────────────────── */
+/* ─── Bauhaus base — black & white, colour only as small accents ── */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
 
   body {
     @apply bg-canvas text-ink-900 antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
   }
 
   h1, h2, h3, h4 { @apply font-semibold text-ink-900; }
 
-  ::selection { background: #1B4FFF22; }
+  ::selection { background: #11111122; }
 }
 
 /* ─── Component tokens ──────────────────────────────── */
@@ -25,12 +23,12 @@
   .btn {
     @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium
            transition-colors focus:outline-none focus-visible:ring-2
-           focus-visible:ring-bblue focus-visible:ring-offset-1
+           focus-visible:ring-ink-900 focus-visible:ring-offset-1
            disabled:opacity-40 disabled:cursor-not-allowed;
     border-radius: 2px;
   }
   .btn-primary {
-    @apply btn bg-bblue text-white hover:bg-bblue-dark active:scale-[.98];
+    @apply btn bg-ink-900 text-white hover:bg-black active:scale-[.98];
   }
   .btn-secondary {
     @apply btn bg-surface text-ink-700 border border-ink-100
@@ -47,7 +45,7 @@
   .input {
     @apply block w-full bg-surface border border-ink-100 px-3 py-2 text-sm
            text-ink-900 placeholder-ink-300
-           focus:outline-none focus:border-bblue focus:ring-1 focus:ring-bblue
+           focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900
            disabled:bg-canvas disabled:text-ink-500;
     border-radius: 2px;
   }
@@ -64,7 +62,7 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   }
 
-  /* Badges */
+  /* Badges — small colour touches only */
   .badge {
     @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold
            uppercase tracking-wide;

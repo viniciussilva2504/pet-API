@@ -67,11 +67,13 @@ export default function Login() {
         <div className="text-center mb-8">
           <div
             className="inline-flex items-center justify-center w-16 h-16 mb-4"
-            style={{ backgroundColor: '#1B4FFF', borderRadius: '2px' }}
+            style={{ backgroundColor: '#111111', borderRadius: '2px' }}
           >
             <span className="text-white font-black text-2xl tracking-tighter">PG</span>
           </div>
-          <h1 className="text-3xl font-black tracking-tight" style={{ color: '#1B4FFF' }}>PetGroom Log</h1>
+          <h1 className="text-3xl font-black tracking-tight text-ink-900">
+            PetGroom <span style={{ color: '#1B4FFF' }}>Log</span>
+          </h1>
           <p className="text-ink-500 mt-1 text-sm">Registo de serviços de grooming</p>
         </div>
 
@@ -83,7 +85,7 @@ export default function Login() {
                 key={m}
                 onClick={() => { setMode(m); setError('') }}
                 className={`flex-1 py-2 text-sm font-bold tracking-wide transition-colors ${
-                  mode === m ? 'bg-bblue text-white' : 'bg-white text-ink-500 hover:bg-surface'
+                  mode === m ? 'bg-ink-900 text-white' : 'bg-white text-ink-500 hover:bg-surface'
                 }`}
               >
                 {m === 'login' ? 'Entrar' : 'Criar Conta'}

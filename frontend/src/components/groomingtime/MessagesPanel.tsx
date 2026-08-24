@@ -17,7 +17,7 @@ function MessageBubble({ msg }: { msg: GtMessage }) {
         className="max-w-[80%] px-3 py-2 text-sm"
         style={{
           borderRadius: '2px',
-          background: outbound ? '#1B4FFF' : '#F2F2F2',
+          background: outbound ? '#111111' : '#F2F2F2',
           color: outbound ? '#fff' : '#111',
         }}
       >
@@ -83,7 +83,7 @@ export default function MessagesPanel({ clients }: { clients: GtClient[] }) {
               key={c.id}
               onClick={() => setSelectedId(c.id)}
               className="w-full text-left px-3 py-2.5 text-sm border-b border-ink-100 last:border-b-0 transition-colors"
-              style={{ background: selectedId === c.id ? '#EEF2FF' : 'transparent' }}
+              style={{ background: selectedId === c.id ? '#F2F2F2' : 'transparent' }}
             >
               <p className="font-medium text-ink-900 truncate">{c.name}</p>
               <p className="text-xs text-ink-500 truncate">{c.phone}</p>
