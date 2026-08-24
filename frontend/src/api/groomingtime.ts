@@ -1,6 +1,6 @@
 import client from './client'
 import type {
-  GtClient, GtPet, GtAppointment, GtMessage, GtSummary,
+  GtClient, GtPet, GtAppointment, GtMessage, GtSummary, GtPerformanceResponse,
   PaginatedResponse, AnimalKind, MessageChannel, MessageDirection,
 } from '../types'
 
@@ -56,3 +56,7 @@ export const createGtMessage = (payload: { client: number; appointment?: number 
 // Consolidated summary (historiografia)
 export const getGtSummary = () =>
   client.get<GtSummary>('/groomingtime/summary/').then((r) => r.data)
+
+// Performance — dados de atendimento por profissional/data
+export const getGtPerformance = (params?: { groomer?: number; start_date?: string; end_date?: string }) =>
+  client.get<GtPerformanceResponse>('/groomingtime/performance/', { params }).then((r) => r.data)

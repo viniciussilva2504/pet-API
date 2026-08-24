@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type DragEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Plus, Play, Bell, CheckCircle2, Clock, X } from 'lucide-react'
@@ -18,10 +18,6 @@ const STEPS: { step: ServiceStep; label: string; icon: string }[] = [
   { step: 'finishing', label: 'Finalização', icon: '✨' },
 ]
 
-function stepIndex(step: ServiceStep) {
-  return STEPS.findIndex((s) => s.step === step)
-}
-
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, totalSeconds)
   const mins = Math.floor(s / 60)
@@ -33,6 +29,8 @@ function InProgressCard({ appt }: { appt: GtAppointment }) {
   const qc = useQueryClient()
   const [now, setNow] = useState(Date.now())
   const [justNotified, setJustNotified] = useState(false)
+  const [steps, setSteps] = useState(STEPS)
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -66,8 +64,27 @@ function InProgressCard({ appt }: { appt: GtAppointment }) {
     },
   })
 
-  const currentIdx = stepIndex(appt.current_step)
+  const currentIdx = steps.findIndex((s) => s.step === appt.current_step)
   const shouldOfferNotify = remainingSeconds <= 300 && remainingSeconds > 0 && !appt.notification_sent
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index)
+  }
+
+  const handleDragOver = (e: DragEvent<HTMLButtonElement>, index: number) => {
+    e.preventDefault()
+    if (draggedIndex === null || draggedIndex === index) return
+
+    const next = [...steps]
+    const [dragged] = next.splice(draggedIndex, 1)
+    next.splice(index, 0, dragged)
+    setSteps(next)
+    setDraggedIndex(index)
+  }
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null)
+  }
 
   return (
     <div className="card p-5">
@@ -105,19 +122,25 @@ function InProgressCard({ appt }: { appt: GtAppointment }) {
       )}
 
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-4">
-        {STEPS.map((s, idx) => {
+        {steps.map((s, idx) => {
           const state = idx < currentIdx ? 'done' : idx === currentIdx ? 'current' : 'pending'
           return (
             <button
               key={s.step}
               onClick={() => stepMutation.mutate(s.step)}
               disabled={state === 'done'}
+              draggable
+              onDragStart={() => handleDragStart(idx)}
+              onDragOver={(e) => handleDragOver(e, idx)}
+              onDragEnd={handleDragEnd}
+              title="Arraste para reordenar as etapas"
               className="flex flex-col items-center gap-1 p-2 text-center transition-colors border"
               style={{
                 borderRadius: '2px',
-                borderColor: state === 'current' ? '#1B4FFF' : '#e5e5e5',
-                background: state === 'current' ? '#1B4FFF11' : state === 'done' ? '#f5f5f5' : '#fff',
-                opacity: state === 'done' ? 0.6 : 1,
+                borderColor: state === 'current' ? '#111111' : '#e5e5e5',
+                background: state === 'current' ? '#11111111' : state === 'done' ? '#f5f5f5' : '#fff',
+                opacity: draggedIndex === idx ? 0.4 : state === 'done' ? 0.6 : 1,
+                cursor: state === 'done' ? 'not-allowed' : 'grab',
               }}
             >
               <span className="text-base">{s.icon}</span>

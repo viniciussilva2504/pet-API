@@ -28,6 +28,7 @@ clientes/pets e mensageria — tudo consolidado numa só aplicação.
 - [Como correr localmente](#como-correr-localmente)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Testes](#testes)
+- [Screenshots e GIF de demonstração](#screenshots-e-gif-de-demonstração)
 - [Implantação em produção](#implantação-em-produção)
 - [Referência da API](#referência-da-api)
 - [Licença](#licença)
@@ -92,6 +93,13 @@ concluídos e faturação, com a lista completa do histórico de atendimentos.
 
 ![GroomingTime — Histórico](docs/screenshots/groomingtime-historico.png)
 
+**Dados de Atendimento** — desempenho mensal do profissional (gráfico de
+barras com atendimentos ou faturamento por mês) e o detalhe diário por data;
+um gestor pode filtrar por profissional, um groomer só vê o seu próprio
+desempenho.
+
+![GroomingTime — Dados de Atendimento](docs/screenshots/groomingtime-performance.png)
+
 ### Gestão e análise (perfil gestor)
 
 - **Configurações** — catálogo de lojas e serviços (preços fixos),
@@ -148,7 +156,8 @@ pet-API/
 │       ├── pages/                 # uma página por rota
 │       ├── store/                 # estado global (auth)
 │       └── types/                 # tipos TypeScript partilhados
-└── docs/                          # screenshots e GIF usados neste README
+├── docs/                          # screenshots e GIF usados neste README
+└── scripts/capture/                # script Playwright que gera as screenshots/GIF
 ```
 
 Cada app Django expõe o seu próprio `urls.py`/`viewsets.py`/`serializers.py`,
@@ -208,6 +217,26 @@ python -m pytest
 regras de negócio de comissão, exportação, e todo o ciclo de vida do
 GroomingTime (cadastro, controlo de atendimento, mensageria, histórico
 consolidado).
+
+## Screenshots e GIF de demonstração
+
+As imagens em `docs/screenshots/` e o `docs/demo.gif` deste README são
+gerados automaticamente por um script [Playwright](https://playwright.dev)
+— não são editadas à mão. Com o backend e o frontend a correr localmente:
+
+```bash
+cd backend && python manage.py seed_demo_data   # dados de demo idempotentes
+cd scripts/capture
+npm install
+npm run capture
+```
+
+O script autentica-se como `demo_manager`, navega por todos os ecrãs
+principais (incluindo as cinco áreas do GroomingTime), tira uma screenshot
+de cada um para `docs/screenshots/`, grava vídeo da sessão inteira e
+converte-o para `docs/demo.gif` (via `ffmpeg`, requerido no `PATH`). Ver
+`scripts/capture/capture.mjs` para detalhes e `docs/screenshots/README.md`
+para a lista de ficheiros gerados.
 
 ## Implantação em produção
 

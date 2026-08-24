@@ -14,7 +14,7 @@ export default {
         canvas:  '#F5F5F5',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Helvetica Neue', 'Helvetica', 'Arial', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       borderRadius: {
@@ -27,7 +27,7 @@ export default {
       },
       boxShadow: {
         card: '0 1px 3px 0 rgba(0,0,0,0.08)',
-        focus: '0 0 0 2px #1B4FFF',
+        focus: '0 0 0 2px #111111',
       },
     },
   },
