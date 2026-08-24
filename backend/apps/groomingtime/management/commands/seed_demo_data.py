@@ -74,6 +74,27 @@ class Command(BaseCommand):
                 appt.start(estimated_minutes=60)
                 appt.finish()
 
+        # Histórico mais longo (últimos ~5 meses) — para o gráfico mensal da
+        # aba "Dados de Atendimento" do GroomingTime ter vários meses para mostrar.
+        monthly_seed = [
+            (5, rex, '35.00'), (5, bella, '40.00'),
+            (4, max_pet, '30.00'), (4, rex, '35.00'), (4, bella, '45.00'),
+            (3, bella, '45.00'), (3, max_pet, '30.00'),
+            (2, rex, '35.00'), (2, rex, '35.00'), (2, bella, '40.00'),
+            (1, max_pet, '30.00'), (1, bella, '45.00'), (1, rex, '35.00'),
+        ]
+        for months_ago, pet, price in monthly_seed:
+            scheduled = now - timedelta(days=months_ago * 30, hours=3)
+            appt, _ = Appointment.objects.get_or_create(
+                pet=pet, store=store, groomer=groomer, scheduled_time=scheduled,
+                defaults={'estimated_duration': 60, 'price': Decimal(price)},
+            )
+            if appt.status == 'pending':
+                appt.start(estimated_minutes=60)
+                appt.finish()
+                appt.finished_at = scheduled
+                appt.save(update_fields=['finished_at'])
+
         in_progress, _ = Appointment.objects.get_or_create(
             pet=bella, store=store, groomer=groomer,
             scheduled_time=now - timedelta(minutes=20),

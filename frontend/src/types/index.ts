@@ -272,3 +272,30 @@ export interface GtSummary {
   recent_history: GtAppointment[]
 }
 
+export interface GtPerformanceMonthly {
+  month: string // 'YYYY-MM'
+  count: number
+  revenue: string
+}
+
+export interface GtPerformanceDaily {
+  date: string // 'YYYY-MM-DD'
+  groomer_id: number | null
+  groomer_name: string | null
+  count: number
+  revenue: string
+}
+
+export interface GtPerformanceGroomerOption {
+  id: number
+  full_name: string
+}
+
+export interface GtPerformanceResponse {
+  filters: { groomer: number | null; start_date: string | null; end_date: string | null }
+  is_manager: boolean
+  monthly: GtPerformanceMonthly[]
+  daily: GtPerformanceDaily[]
+  groomers: GtPerformanceGroomerOption[]
+}
+

@@ -1,4 +1,7 @@
-from django.db.models import Q, Sum
+from django.db.models import Count, DecimalField, Q, Sum, Value
+from django.db.models.functions import Coalesce, TruncDate, TruncMonth
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -12,6 +15,19 @@ from .serializers import (
     MessageSerializer,
     PetSerializer,
 )
+
+
+def _parse_date_param(name, value):
+    """Validate a date-filter query param, raising DRF's 400 instead of a 500."""
+    parsed = parse_date(value)
+    if parsed is None:
+        raise ValidationError({name: ['Data inválida. Use o formato AAAA-MM-DD.']})
+    return parsed
+
+
+def _groomer_label(first_name, last_name, username):
+    full = f'{first_name or ""} {last_name or ""}'.strip()
+    return full or username
 
 # Modelos de mensagem rápida, usados pelo botão "Notificar Cliente".
 MESSAGE_TEMPLATES = {
@@ -197,4 +213,100 @@ class SummaryView(APIView):
             'upcoming': AppointmentSerializer(upcoming, many=True).data,
             'in_progress': AppointmentSerializer(in_progress, many=True).data,
             'recent_history': AppointmentSerializer(recent_history, many=True).data,
+        })
+
+
+class PerformanceView(APIView):
+    """
+    Dados de atendimento — gráfico de desempenho mensal + detalhe por data,
+    por profissional. Um groomer comum só vê os próprios dados; um gestor
+    (is_staff) pode escolher qualquer profissional (ou ver todos combinados).
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        is_manager = bool(user.is_staff)
+
+        groomer_param = request.query_params.get('groomer')
+        start_param = request.query_params.get('start_date')
+        end_param = request.query_params.get('end_date')
+
+        qs = Appointment.objects.filter(status='completed', finished_at__isnull=False)
+
+        if is_manager:
+            if groomer_param:
+                qs = qs.filter(groomer_id=groomer_param)
+        else:
+            # Groomers só enxergam o próprio desempenho — ignora tentativa de ver outro.
+            groomer_param = None
+            qs = qs.filter(groomer=user)
+
+        if start_param:
+            qs = qs.filter(finished_at__date__gte=_parse_date_param('start_date', start_param))
+        if end_param:
+            qs = qs.filter(finished_at__date__lte=_parse_date_param('end_date', end_param))
+        if not start_param and not end_param:
+            # Janela padrão: últimos 6 meses, para o gráfico mensal continuar legível.
+            default_start = (timezone.now() - timezone.timedelta(days=182)).date()
+            qs = qs.filter(finished_at__date__gte=default_start)
+
+        revenue_expr = Coalesce(
+            Sum('price'), Value(0), output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+
+        monthly_rows = (
+            qs.annotate(month=TruncMonth('finished_at'))
+            .values('month')
+            .annotate(count=Count('id'), revenue=revenue_expr)
+            .order_by('month')
+        )
+
+        daily_rows = (
+            qs.annotate(day=TruncDate('finished_at'))
+            .values('day', 'groomer_id', 'groomer__first_name', 'groomer__last_name', 'groomer__username')
+            .annotate(count=Count('id'), revenue=revenue_expr)
+            .order_by('-day')
+        )
+
+        groomers = []
+        if is_manager:
+            groomers = list(
+                Appointment.objects.filter(status='completed', groomer__isnull=False)
+                .values('groomer_id', 'groomer__first_name', 'groomer__last_name', 'groomer__username')
+                .distinct()
+                .order_by('groomer__first_name', 'groomer__username')
+            )
+
+        return Response({
+            'filters': {
+                'groomer': int(groomer_param) if groomer_param else None,
+                'start_date': start_param,
+                'end_date': end_param,
+            },
+            'is_manager': is_manager,
+            'monthly': [
+                {'month': r['month'].strftime('%Y-%m'), 'count': r['count'], 'revenue': str(r['revenue'])}
+                for r in monthly_rows if r['month']
+            ],
+            'daily': [
+                {
+                    'date': str(r['day']),
+                    'groomer_id': r['groomer_id'],
+                    'groomer_name': (
+                        _groomer_label(r['groomer__first_name'], r['groomer__last_name'], r['groomer__username'])
+                        if r['groomer_id'] else None
+                    ),
+                    'count': r['count'],
+                    'revenue': str(r['revenue']),
+                }
+                for r in daily_rows if r['day']
+            ],
+            'groomers': [
+                {
+                    'id': g['groomer_id'],
+                    'full_name': _groomer_label(g['groomer__first_name'], g['groomer__last_name'], g['groomer__username']),
+                }
+                for g in groomers
+            ],
         })
