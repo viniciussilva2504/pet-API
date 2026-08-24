@@ -1,11 +1,11 @@
 # PetGroom Log
 
-**Sistema de gestão para pet grooming** — registo diário de atendimentos,
-faturação e comissões, gestão de equipa, análises, e um módulo dedicado
-(**GroomingTime**) para controlo em tempo real do atendimento, cadastro de
-clientes/pets e mensageria — tudo consolidado numa só aplicação.
+**Pet grooming management system** — daily logging of appointments,
+billing and commissions, team management, analytics, and a dedicated
+module (**GroomingTime**) for real-time appointment control, client/pet
+records and messaging — all consolidated in a single application.
 
-![Demonstração do PetGroom Log](docs/demo.gif)
+![PetGroom Log demo](docs/demo.gif)
 
 [![Django](https://img.shields.io/badge/Django-4.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![DRF](https://img.shields.io/badge/Django%20REST%20Framework-3.15-A30000?logo=django&logoColor=white)](https://www.django-rest-framework.org/)
@@ -16,276 +16,275 @@ clientes/pets e mensageria — tudo consolidado numa só aplicação.
 
 ---
 
-## Índice
+## Table of contents
 
-- [Sobre o projeto](#sobre-o-projeto)
-- [Funcionalidades](#funcionalidades)
-  - [Registo de dias de trabalho](#registo-de-dias-de-trabalho)
-  - [GroomingTime — controlo, cadastro e mensageria](#groomingtime--controlo-cadastro-e-mensageria)
-  - [Gestão e análise (perfil gestor)](#gestão-e-análise-perfil-gestor)
-- [Stack tecnológico](#stack-tecnológico)
-- [Arquitetura e estrutura do projeto](#arquitetura-e-estrutura-do-projeto)
-- [Como correr localmente](#como-correr-localmente)
-- [Variáveis de ambiente](#variáveis-de-ambiente)
-- [Testes](#testes)
-- [Screenshots e GIF de demonstração](#screenshots-e-gif-de-demonstração)
-- [Implantação em produção](#implantação-em-produção)
-- [Referência da API](#referência-da-api)
-- [Licença](#licença)
+- [About the project](#about-the-project)
+- [Features](#features)
+  - [Work day logging](#work-day-logging)
+  - [GroomingTime — control, client management and messaging](#groomingtime--control-client-management-and-messaging)
+  - [Management and analytics (manager profile)](#management-and-analytics-manager-profile)
+- [Tech stack](#tech-stack)
+- [Architecture and project structure](#architecture-and-project-structure)
+- [Running locally](#running-locally)
+- [Environment variables](#environment-variables)
+- [Tests](#tests)
+- [Screenshots and demo GIF](#screenshots-and-demo-gif)
+- [Production deployment](#production-deployment)
+- [API reference](#api-reference)
+- [License](#license)
 
 ---
 
-## Sobre o projeto
+## About the project
 
-O **PetGroom Log** nasceu para resolver um problema real de um pet groomer:
-substituir folhas de cálculo por uma aplicação única onde cada dia de
-trabalho, cada animal atendido, cada serviço prestado e cada comunicação
-com o cliente ficam registados de forma consistente — com cálculo
-automático de faturação e comissões, e visão consolidada para quem gere
-uma equipa de vários groomers e lojas.
+**PetGroom Log** was born to solve a real problem for a pet groomer:
+replacing spreadsheets with a single application where every work day,
+every animal seen, every service performed and every communication with
+the client are recorded consistently — with automatic billing and
+commission calculations, and a consolidated view for whoever manages a
+team of multiple groomers and stores.
 
-Tem dois perfis de utilizador:
+It has two user profiles:
 
-- **Groomer** — regista os seus dias de trabalho, os animais atendidos, os
-  serviços prestados, e usa o GroomingTime para conduzir o atendimento do
-  início ao fim.
-- **Gestor** — vê tudo o que os groomers da equipa registam, gere lojas e
-  catálogo de serviços, define comissões, e tem analytics consolidados
-  (Matriz de Groomers, Análise de Serviços).
+- **Groomer** — logs their own work days, the animals seen, the services
+  performed, and uses GroomingTime to run an appointment from start to
+  finish.
+- **Manager** — sees everything the team's groomers log, manages stores
+  and the service catalog, sets commissions, and has consolidated
+  analytics (Groomer Matrix, Service Analytics).
 
-## Funcionalidades
+## Features
 
-### Registo de dias de trabalho
+### Work day logging
 
-Cada groomer regista os seus dias de trabalho por loja, com os animais
-atendidos e os serviços prestados em cada um. O valor total e a comissão
-são calculados automaticamente, com exportação para XLSX.
+Each groomer logs their work days per store, with the animals seen and
+the services performed on each one. The total amount and the commission
+are calculated automatically, with export to XLSX.
 
-![Dashboard — Dias de Trabalho](docs/screenshots/dashboard.png)
+![Dashboard — Work Days](docs/screenshots/dashboard.png)
 
-### GroomingTime — controlo, cadastro e mensageria
+### GroomingTime — control, client management and messaging
 
-Módulo dedicado ao ciclo de vida de um atendimento, acessível pelo botão
-**GroomingTime** na barra lateral (abaixo de Configurações), com quatro
-áreas:
+A module dedicated to the lifecycle of an appointment, accessible via the
+**GroomingTime** button in the sidebar (below Settings), with five areas:
 
-**Painel** — controlo do atendimento em tempo real: cronómetro,
-progressão por etapas (Preparo → Banho → Secagem → Escovagem → Tosquia →
-Finalização), aviso automático nos últimos 5 minutos e finalização do
-atendimento.
+**Panel** — real-time appointment control: timer, step-by-step progress
+(Prep → Bath → Drying → Brushing → Trimming → Finishing), automatic
+warning in the last 5 minutes, and appointment completion.
 
-![GroomingTime — Painel](docs/screenshots/groomingtime-painel.png)
+![GroomingTime — Panel](docs/screenshots/groomingtime-painel.png)
 
-**Cadastro** — registo de clientes (tutores) e dos seus pets, com pesquisa
-e estatísticas por cliente (nº de pets, atendimentos, total gasto, última
-visita).
+**Clients** — client (owner) and pet records, with search and
+per-client stats (number of pets, appointments, total spent, last
+visit).
 
-![GroomingTime — Cadastro](docs/screenshots/groomingtime-cadastro.png)
+![GroomingTime — Clients](docs/screenshots/groomingtime-cadastro.png)
 
-**Mensagens** — histórico de comunicação com cada cliente (WhatsApp, SMS,
-telefone, e-mail ou presencial), com envio automático de aviso "quase
-pronto" a partir do Painel e composição manual de mensagens.
+**Messages** — communication history with each client (WhatsApp, SMS,
+phone, e-mail or in person), with an automatic "almost ready" notice sent
+from the Panel and manual message composition.
 
-![GroomingTime — Mensagens](docs/screenshots/groomingtime-mensagens.png)
+![GroomingTime — Messages](docs/screenshots/groomingtime-mensagens.png)
 
-**Histórico** — dados consolidados: total de clientes, pets, atendimentos
-concluídos e faturação, com a lista completa do histórico de atendimentos.
+**History** — consolidated data: total clients, pets, completed
+appointments and revenue, with the full appointment history list.
 
-![GroomingTime — Histórico](docs/screenshots/groomingtime-historico.png)
+![GroomingTime — History](docs/screenshots/groomingtime-historico.png)
 
-**Dados de Atendimento** — desempenho mensal do profissional (gráfico de
-barras com atendimentos ou faturamento por mês) e o detalhe diário por data;
-um gestor pode filtrar por profissional, um groomer só vê o seu próprio
-desempenho.
+**Performance Data** — the professional's monthly performance (a bar
+chart of appointments or revenue per month) and the daily breakdown by
+date; a manager can filter by professional, a groomer only sees their own
+performance.
 
-![GroomingTime — Dados de Atendimento](docs/screenshots/groomingtime-performance.png)
+![GroomingTime — Performance Data](docs/screenshots/groomingtime-performance.png)
 
-### Gestão e análise (perfil gestor)
+### Management and analytics (manager profile)
 
-- **Configurações** — catálogo de lojas e serviços (preços fixos),
-  percentagens de comissão por dia normal/complementar.
-- **Groomers** — criação e gestão de contas de groomer, atribuição de
-  lojas.
-- **Matriz** — visão consolidada de sessões, animais, faturação e
-  comissão por groomer, num único ecrã.
-- **Análise de Serviços** — desempenho por tipo de serviço e por groomer.
+- **Settings** — store and service catalog (fixed prices), commission
+  percentages for regular/complementary days.
+- **Groomers** — creating and managing groomer accounts, store
+  assignment.
+- **Matrix** — consolidated view of sessions, animals, revenue and
+  commission per groomer, on a single screen.
+- **Service Analytics** — performance by service type and by groomer.
 
 <table>
 <tr>
-<td><img src="docs/screenshots/settings.png" alt="Configurações" /></td>
-<td><img src="docs/screenshots/matrix.png" alt="Matriz de Groomers" /></td>
+<td><img src="docs/screenshots/settings.png" alt="Settings" /></td>
+<td><img src="docs/screenshots/matrix.png" alt="Groomer Matrix" /></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/screenshots/analytics.png" alt="Análise de Serviços" /></td>
+<td colspan="2"><img src="docs/screenshots/analytics.png" alt="Service Analytics" /></td>
 </tr>
 </table>
 
-## Stack tecnológico
+## Tech stack
 
 **Backend**
 - [Django](https://www.djangoproject.com/) + [Django REST Framework](https://www.django-rest-framework.org/)
-- [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/) — autenticação por token
-- SQLite em desenvolvimento · PostgreSQL em produção (via `DATABASE_URL`)
-- [pytest](https://pytest.org) + `pytest-django` — 119 testes automatizados
-- `openpyxl` — exportação de relatórios para Excel
+- [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/) — token authentication
+- SQLite in development · PostgreSQL in production (via `DATABASE_URL`)
+- [pytest](https://pytest.org) + `pytest-django` — 119 automated tests
+- `openpyxl` — Excel report export
 
 **Frontend**
 - [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Vite](https://vitejs.dev/)
-- [TanStack Query](https://tanstack.com/query) — data-fetching e cache
-- [React Hook Form](https://react-hook-form.com/) — formulários
+- [TanStack Query](https://tanstack.com/query) — data-fetching and cache
+- [React Hook Form](https://react-hook-form.com/) — forms
 - [React Router](https://reactrouter.com/) — routing
-- [Zustand](https://zustand-demo.pmnd.rs/) — estado de autenticação (persistido)
-- [Tailwind CSS](https://tailwindcss.com/) — design system próprio ("Bauhaus": cores primárias fortes, cantos quase retos, tipografia Inter)
-- [Lucide](https://lucide.dev/) — iconografia
+- [Zustand](https://zustand-demo.pmnd.rs/) — authentication state (persisted)
+- [Tailwind CSS](https://tailwindcss.com/) — a bespoke design system ("Bauhaus": black-and-white base, near-square corners, Helvetica-style typography, small Bauhaus-red/blue/yellow accents)
+- [Lucide](https://lucide.dev/) — iconography
 
-## Arquitetura e estrutura do projeto
+## Architecture and project structure
 
 ```
 pet-API/
 ├── backend/
-│   ├── config/                  # settings, urls, wsgi (projeto Django)
+│   ├── config/                  # settings, urls, wsgi (Django project)
 │   └── apps/
-│       ├── accounts/             # utilizadores, JWT, gestão de groomers
-│       ├── groomer/               # lojas, serviços, dias de trabalho,
-│       │                          #  animais, comissões, matriz, analytics
-│       └── groomingtime/          # clientes, pets, atendimentos, mensagens
+│       ├── accounts/             # users, JWT, groomer management
+│       ├── groomer/               # stores, services, work days,
+│       │                          #  animals, commissions, matrix, analytics
+│       └── groomingtime/          # clients, pets, appointments, messages
 ├── frontend/
 │   └── src/
-│       ├── api/                   # clientes HTTP por domínio (axios)
-│       ├── components/            # componentes partilhados + groomingtime/
-│       ├── pages/                 # uma página por rota
-│       ├── store/                 # estado global (auth)
-│       └── types/                 # tipos TypeScript partilhados
-├── docs/                          # screenshots e GIF usados neste README
-└── scripts/capture/                # script Playwright que gera as screenshots/GIF
+│       ├── api/                   # HTTP clients per domain (axios)
+│       ├── components/            # shared components + groomingtime/
+│       ├── pages/                 # one page per route
+│       ├── store/                 # global state (auth)
+│       └── types/                 # shared TypeScript types
+├── docs/                          # screenshots and GIF used in this README
+└── scripts/capture/                # Playwright script that generates the screenshots/GIF
 ```
 
-Cada app Django expõe o seu próprio `urls.py`/`viewsets.py`/`serializers.py`,
-seguindo o mesmo padrão em toda a base de código: permissões por perfil
-(`IsAuthenticated` / `IsManager`), querysets filtrados pelo utilizador
-autenticado, e `@action` do DRF para operações que não são CRUD simples
-(iniciar atendimento, mudar de etapa, notificar cliente, exportar XLSX...).
+Each Django app exposes its own `urls.py`/`viewsets.py`/`serializers.py`,
+following the same pattern across the whole codebase: permissions by
+profile (`IsAuthenticated` / `IsManager`), querysets filtered by the
+authenticated user, and DRF `@action`s for operations that aren't plain
+CRUD (starting an appointment, changing step, notifying the client,
+exporting to XLSX...).
 
-## Como correr localmente
+## Running locally
 
-Pré-requisitos: Python 3.11+, Node.js 18+, npm.
+Prerequisites: Python 3.11+, Node.js 18+, npm.
 
 ```bash
 # 1. Backend
 cd backend
 python -m venv venv
-venv\Scripts\activate          # Windows — em Linux/macOS: source venv/bin/activate
+venv\Scripts\activate          # Windows — on Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env           # ajustar se necessário (funciona com os valores por omissão)
+cp .env.example .env           # adjust if needed (works with the defaults)
 python manage.py migrate
 python manage.py runserver     # http://localhost:8000
 
-# 2. Frontend (noutro terminal)
+# 2. Frontend (in another terminal)
 cd frontend
 npm install
 npm run dev                    # http://localhost:5173
 ```
 
-Em Windows, o script `start.ps1` na raiz do repositório arranca os dois
-servidores de uma vez e abre o browser automaticamente:
+On Windows, the `start.ps1` script at the repository root starts both
+servers at once and opens the browser automatically:
 
 ```powershell
 .\start.ps1
 ```
 
-## Variáveis de ambiente
+## Environment variables
 
-Definidas em `backend/.env` (ver `backend/.env.example`):
+Defined in `backend/.env` (see `backend/.env.example`):
 
-| Variável | Descrição | Omissão em dev |
+| Variable | Description | Dev default |
 |---|---|---|
-| `SECRET_KEY` | Chave secreta do Django | chave de desenvolvimento (trocar em produção) |
-| `DEBUG` | Modo debug | `True` |
-| `ALLOWED_HOSTS` | Hosts permitidos, separados por vírgula | `localhost,127.0.0.1` |
-| `CORS_ALLOWED_ORIGINS` | Origens permitidas para CORS | `http://localhost:5173` |
-| `DATABASE_URL` | URL de base de dados (Postgres) — ver [Implantação em produção](#implantação-em-produção) | não definida → SQLite local |
-| `DOG_API_KEY` / `CAT_API_KEY` | Chaves opcionais para [thedogapi.com](https://thedogapi.com)/[thecatapi.com](https://thecatapi.com) (lista de raças) | vazio (funciona sem, com limites mais baixos) |
+| `SECRET_KEY` | Django secret key | development key (change in production) |
+| `DEBUG` | Debug mode | `True` |
+| `ALLOWED_HOSTS` | Allowed hosts, comma-separated | `localhost,127.0.0.1` |
+| `CORS_ALLOWED_ORIGINS` | Allowed CORS origins | `http://localhost:5173` |
+| `DATABASE_URL` | Database URL (Postgres) — see [Production deployment](#production-deployment) | not set → local SQLite |
+| `DOG_API_KEY` / `CAT_API_KEY` | Optional keys for [thedogapi.com](https://thedogapi.com)/[thecatapi.com](https://thecatapi.com) (breed list) | empty (works without, with lower rate limits) |
 
-## Testes
+## Tests
 
 ```bash
 cd backend
 python -m pytest
 ```
 
-119 testes cobrindo autenticação, isolamento de dados entre groomers,
-regras de negócio de comissão, exportação, e todo o ciclo de vida do
-GroomingTime (cadastro, controlo de atendimento, mensageria, histórico
-consolidado).
+119 tests covering authentication, data isolation between groomers,
+commission business rules, exports, and the entire GroomingTime lifecycle
+(client records, appointment control, messaging, consolidated history).
 
-## Screenshots e GIF de demonstração
+## Screenshots and demo GIF
 
-As imagens em `docs/screenshots/` e o `docs/demo.gif` deste README são
-gerados automaticamente por um script [Playwright](https://playwright.dev)
-— não são editadas à mão. Com o backend e o frontend a correr localmente:
+The images in `docs/screenshots/` and `docs/demo.gif` in this README are
+generated automatically by a [Playwright](https://playwright.dev) script
+— they are not edited by hand. With the backend and frontend running
+locally:
 
 ```bash
-cd backend && python manage.py seed_demo_data   # dados de demo idempotentes
+cd backend && python manage.py seed_demo_data   # idempotent demo data
 cd scripts/capture
 npm install
 npm run capture
 ```
 
-O script autentica-se como `demo_manager`, navega por todos os ecrãs
-principais (incluindo as cinco áreas do GroomingTime), tira uma screenshot
-de cada um para `docs/screenshots/`, grava vídeo da sessão inteira e
-converte-o para `docs/demo.gif` (via `ffmpeg`, requerido no `PATH`). Ver
-`scripts/capture/capture.mjs` para detalhes e `docs/screenshots/README.md`
-para a lista de ficheiros gerados.
+The script logs in as `demo_manager`, navigates through every main
+screen (including the five GroomingTime areas), takes a screenshot of
+each one into `docs/screenshots/`, records video of the whole session
+and converts it to `docs/demo.gif` (via `ffmpeg`, required on the
+`PATH`). See `scripts/capture/capture.mjs` for details and
+`docs/screenshots/README.md` for the list of generated files.
 
-## Implantação em produção
+## Production deployment
 
-Por omissão, a app usa SQLite (ficheiro local — adequado só para
-desenvolvimento). Para produção, define a variável de ambiente
-`DATABASE_URL` e o Django passa a usar PostgreSQL automaticamente, sem
-qualquer alteração de código:
+By default, the app uses SQLite (a local file — suitable only for
+development). For production, set the `DATABASE_URL` environment
+variable and Django automatically switches to PostgreSQL, with no code
+changes required:
 
 ```
-DATABASE_URL=postgres://utilizador:senha@host:5432/nome_da_bd
+DATABASE_URL=postgres://user:password@host:5432/db_name
 ```
 
-Checklist antes de publicar:
+Checklist before publishing:
 
 - [ ] `DEBUG=False`
-- [ ] `ALLOWED_HOSTS` e `CORS_ALLOWED_ORIGINS` com o domínio real
-- [ ] `SECRET_KEY` gerada de raiz (não a de desenvolvimento)
-- [ ] `DATABASE_URL` a apontar para uma instância PostgreSQL gerida
-- [ ] `python manage.py migrate` corrido contra essa base de dados
-- [ ] `npm run build` no frontend e servir o conteúdo estático de `frontend/dist/`
+- [ ] `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` set to the real domain
+- [ ] `SECRET_KEY` generated from scratch (not the development one)
+- [ ] `DATABASE_URL` pointing to a managed PostgreSQL instance
+- [ ] `python manage.py migrate` run against that database
+- [ ] `npm run build` in the frontend, and serve the static content from `frontend/dist/`
 
-## Referência da API
+## API reference
 
-Todos os endpoints exigem autenticação JWT (`Authorization: Bearer <token>`),
-exceto login/registo.
+All endpoints require JWT authentication (`Authorization: Bearer <token>`),
+except login/register.
 
-| Método | Endpoint | Descrição |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/auth/token/` | Login (obter access/refresh token) |
-| `POST` | `/api/auth/token/refresh/` | Renovar access token |
-| `POST` | `/api/auth/register/` | Criar conta de groomer |
-| `GET` | `/api/auth/me/` | Perfil do utilizador autenticado |
-| `GET/POST` | `/api/auth/groomers/` | Listar/criar groomers *(gestor)* |
-| `GET/POST` | `/api/stores/` · `/api/services/` | Lojas e catálogo de serviços |
-| `GET/POST` | `/api/sessions/` | Dias de trabalho |
-| `GET` | `/api/sessions/export/` | Exportar dias de trabalho para XLSX |
-| `GET/POST` | `/api/animals/` | Animais atendidos num dia de trabalho |
-| `GET` | `/api/matrix/` | Matriz consolidada por groomer *(gestor)* |
-| `GET` | `/api/analytics/services/` | Análise por serviço *(gestor)* |
-| `GET/PATCH` | `/api/commission-settings/` | Percentagens de comissão |
-| `GET/POST` | `/api/groomingtime/clients/` · `/pets/` | Cadastro de clientes e pets |
-| `GET/POST` | `/api/groomingtime/appointments/` | Agendamentos/atendimentos |
-| `POST` | `/api/groomingtime/appointments/{id}/start/` | Iniciar atendimento |
-| `POST` | `/api/groomingtime/appointments/{id}/set-step/` | Avançar etapa do serviço |
-| `POST` | `/api/groomingtime/appointments/{id}/notify/` | Notificar cliente (regista mensagem) |
-| `POST` | `/api/groomingtime/appointments/{id}/finish/` | Concluir atendimento |
-| `GET/POST` | `/api/groomingtime/messages/` | Histórico de mensagens |
-| `GET` | `/api/groomingtime/summary/` | Totais e histórico consolidado |
+| `POST` | `/api/auth/token/` | Login (get access/refresh token) |
+| `POST` | `/api/auth/token/refresh/` | Refresh the access token |
+| `POST` | `/api/auth/register/` | Create a groomer account |
+| `GET` | `/api/auth/me/` | Authenticated user's profile |
+| `GET/POST` | `/api/auth/groomers/` | List/create groomers *(manager)* |
+| `GET/POST` | `/api/stores/` · `/api/services/` | Stores and service catalog |
+| `GET/POST` | `/api/sessions/` | Work days |
+| `GET` | `/api/sessions/export/` | Export work days to XLSX |
+| `GET/POST` | `/api/animals/` | Animals seen in a work day |
+| `GET` | `/api/matrix/` | Consolidated matrix per groomer *(manager)* |
+| `GET` | `/api/analytics/services/` | Analysis by service *(manager)* |
+| `GET/PATCH` | `/api/commission-settings/` | Commission percentages |
+| `GET/POST` | `/api/groomingtime/clients/` · `/pets/` | Client and pet records |
+| `GET/POST` | `/api/groomingtime/appointments/` | Appointments |
+| `POST` | `/api/groomingtime/appointments/{id}/start/` | Start an appointment |
+| `POST` | `/api/groomingtime/appointments/{id}/set-step/` | Advance the service step |
+| `POST` | `/api/groomingtime/appointments/{id}/notify/` | Notify the client (logs a message) |
+| `POST` | `/api/groomingtime/appointments/{id}/finish/` | Complete the appointment |
+| `GET/POST` | `/api/groomingtime/messages/` | Message history |
+| `GET` | `/api/groomingtime/summary/` | Totals and consolidated history |
 
-## Licença
+## License
 
-Ainda não definida — a definir pelo autor do projeto.
+Not yet defined — to be decided by the project's author.
